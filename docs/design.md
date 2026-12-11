@@ -53,6 +53,8 @@ errors, in the user's game version, on the first or second try.
 ## Non-goals
 
 - Not an MCP server; ships no execution surface beyond local Python scripts.
+  (Historical draft / superseded — docs/MCP.md and README.md ship and
+  describe the optional MCP server.)
 - Does not redistribute Paradox game files or wiki text.
 - No balance/design advice as authority (style guidance yes, "the right
   way to balance" no).

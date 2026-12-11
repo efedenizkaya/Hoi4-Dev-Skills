@@ -5,6 +5,11 @@ import importlib.util
 import sys
 from pathlib import Path
 
+# The implementation's fallback imports (`from error_triage import ...`) resolve
+# against its own directory — bootstrap it before exec_module so single-file
+# runs, IDE runs and `import tools.playtest` work from anywhere.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "hoi4-modding" / "scripts"))
+
 _impl = Path(__file__).resolve().parents[1] / "skills" / "hoi4-modding" / "scripts" / "playtest.py"
 _spec = importlib.util.spec_from_file_location("_hoi4_dev_skills_playtest", _impl)
 _mod = importlib.util.module_from_spec(_spec)

@@ -144,3 +144,13 @@ def parse_modifiers(path: Path) -> dict[str, list[str]]:
     for names in result.values():
         names.sort()
     return result
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Parse the official HOI4 documentation markdown files "
+                    "(effects/triggers/modifiers) shipped in the game install"
+    )
+    parser.parse_args()

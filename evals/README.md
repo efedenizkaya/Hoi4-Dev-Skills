@@ -8,7 +8,7 @@ Queries with `should_trigger` — regression data for the skill's
 description matching. Reviewed by hand when SKILL.md's description
 changes.
 
-## 2. Task evals (`task-evals.json` + `scripts/run_evals.py`)
+## 2. Task evals (`task-evals.json` + `tools/run_evals.py`)
 
 Each entry = a task prompt, a mod directory, and validator expectations.
 

@@ -139,7 +139,8 @@ def build_report(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Mod health report")
     parser.add_argument("--mod", type=Path, required=True)
-    parser.add_argument("--out", type=Path, default=None, help="write JSON report")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="write report (JSON, or Markdown when path ends in .md)")
     parser.add_argument("--game-dir", type=Path, default=None)
     parser.add_argument("--data", type=Path, default=None)
     parser.add_argument("--no-game", action="store_true")

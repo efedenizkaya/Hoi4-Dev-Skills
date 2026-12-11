@@ -7,7 +7,7 @@ The agent should:
 
 1. Read the existing tree first (`python tools/find.py <tag> --mod <mod_dir>`
    to see what ids exist); state the x/y grid plan before writing.
-2. Follow `references/national-focus.md`: `factor = 0` + per-tag modifier
+2. Follow `skills/hoi4-modding/references/national-focus.md`: `factor = 0` + per-tag modifier
    tree selection, bidirectional `mutually_exclusive`, `cost` in points
    (1 point = 1 week).
 3. Wire all loc keys.

@@ -30,8 +30,9 @@ The script copies `skills/hoi4-modding/` into every agent skills directory
 it finds under your home dir (`.claude/skills`, `.agents/skills`,
 `.codex/skills`, `.cursor/skills`, `.gemini/skills`,
 `.config/opencode/skills`, `.copilot/skills`). Re-run it after `git pull`
-to update. Target one agent with `--agent claude`, or anywhere with
-`--dest <dir>`.
+to update. Target one agent with `--agent claude` (install.sh) or
+`-Agent claude` (install.ps1), or anywhere with `--dest <dir>` (install.sh)
+or `-Dest <dir>` (install.ps1).
 
 Status tiers:
 
