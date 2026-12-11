@@ -36,6 +36,28 @@ so contributors can pick work and users can check before trusting.
 | debugging, `-debug`, logs | [debugging-and-logs.md](../skills/hoi4-modding/references/debugging-and-logs.md) |
 | control flow, iteration, event targets | [control-flow.md](../skills/hoi4-modding/references/control-flow.md) |
 | symptom-first triage | [symptoms.md](../skills/hoi4-modding/references/symptoms.md) |
+| `scripted_diplomatic_actions/` | [common-script-systems-a.md](../skills/hoi4-modding/references/common-script-systems-a.md) |
+| `resistance_activity/` | [common-script-systems-a.md](../skills/hoi4-modding/references/common-script-systems-a.md) |
+| `resistance_compliance_modifiers/` | [common-script-systems-a.md](../skills/hoi4-modding/references/common-script-systems-a.md) |
+| `country_tag_aliases/` | [common-script-systems-a.md](../skills/hoi4-modding/references/common-script-systems-a.md) |
+| `technology_sharing/` | [common-script-systems-a.md](../skills/hoi4-modding/references/common-script-systems-a.md) |
+| `scorers/` | [common-script-systems-b.md](../skills/hoi4-modding/references/common-script-systems-b.md) |
+| `operation_phases/` | [common-script-systems-b.md](../skills/hoi4-modding/references/common-script-systems-b.md) |
+| `operation_tokens/` | [common-script-systems-b.md](../skills/hoi4-modding/references/common-script-systems-b.md) |
+| `strategic_locations/` | [common-script-systems-b.md](../skills/hoi4-modding/references/common-script-systems-b.md) |
+| `scientist_traits/` | [common-script-systems-b.md](../skills/hoi4-modding/references/common-script-systems-b.md) |
+| `acclimatation.txt` | [common-script-systems-b.md](../skills/hoi4-modding/references/common-script-systems-b.md) |
+| `ai_areas/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `ai_equipment/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `ai_faction_theaters/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `ai_navy/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `ai_attitudes.txt` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `ai_personalities.txt` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `aces/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `weather.txt` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `factions/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `resources/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
+| `timed_activities/` | [common-ai-and-world.md](../skills/hoi4-modding/references/common-ai-and-world.md) |
 
 ## Partial (mentioned inside other references)
 
@@ -43,48 +65,50 @@ so contributors can pick work and users can check before trusting.
 - `equipment_groups` (referenced from MIO/units pages)
 - `country_leader` (folded into characters.md)
 
-## Uncovered (1.20.1.0 census: 39 systems with no reference text — pick from here)
+The 17 systems below were part of the former 39-system gap census; each
+batch marked them `partial` (orientation/reference text exists, but the
+underlying grammar or consumer is empty, comment-only, or unproven in
+vanilla — see the linked reference):
 
-Counted as the rows tagged `gap (script)`, `gap (AI)` or `gap (cos)` in
-[common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md):
-19 script + 6 AI + 14 cosmetic = 39. The lists below enumerate exactly
-those 39 entries.
+| System | Reference |
+|---|---|
+| `triggered_modifiers.txt` | [common-script-systems-a.md](../skills/hoi4-modding/references/common-script-systems-a.md) |
+| `event_modifiers.txt` | [common-script-systems-a.md](../skills/hoi4-modding/references/common-script-systems-a.md) |
+| `mtth/` | [common-script-systems-b.md](../skills/hoi4-modding/references/common-script-systems-b.md) |
+| `frontend/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `profile_backgrounds/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `profile_pictures/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `collections/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `ribbons/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `unit_medals/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `focus_inlay_windows/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `unit_tags/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `generation/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `region_colors.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `graphicalculturetype.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `alerts.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `achievements.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `synchronized_dynamic_tokens/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
 
-Ranked by modder value. `defines` stays partial (blast-radius warning in
+`defines` stays partial (blast-radius warning in
 [misc-systems.md](../skills/hoi4-modding/references/misc-systems.md)).
 
-Script-facing — worth documenting next (39 systems left in total; the
-index of every entry, covered or not, lives in
-[common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md)):
+## Uncovered (1.20.1.0 census: 0 systems)
 
-| System | Notes |
-|---|---|
-| `triggered_modifiers.txt`, `event_modifiers.txt` | conditional modifier application, vanilla grammar |
-| `scripted_diplomatic_actions/` | scripted_guis' diplomacy sibling |
-| `resistance_activity/`, `resistance_compliance_modifiers/` | occupation internals — pairs with occupation_laws (misc-systems.md) |
-| `country_tag_aliases/` | tag aliases — tag-mod compatibility surface |
-| `technology_sharing/` | faction tech sharing — pairs with tech-tree.md |
-| `scorers/`, `mtth/` | AI scoring + MTTH blocks used by operations/agency AI |
-| `operation_phases/`, `operation_tokens/`, `strategic_locations/` | operations internals — pairs with operations.md |
-| `scientist_traits/` | special-project scientists — pairs with special-projects.md |
-| `acclimatation.txt` | weather adaptation for units |
-| `aces/`, `weather.txt` | air ace definitions; weather system definitions |
-| `factions/`, `resources/`, `timed_activities/` | faction definitions and rules; strategic resource definitions; timed country activities |
-
-AI-internal (advanced, lower priority): `ai_areas/`, `ai_equipment/`,
-`ai_faction_theaters/`, `ai_navy/`, `ai_attitudes.txt`,
-`ai_personalities.txt`.
-
-Cosmetic/UI tier (out of scope like `gfx/`, `sound/`, `tutorial/`):
-`frontend/`, `profile_backgrounds/`, `profile_pictures/`, `collections/`,
-`ribbons/`, `unit_medals/`, `focus_inlay_windows/`, `region_colors.txt`,
-`graphicalculturetype.txt`, `alerts.txt`, `generation/`, `unit_tags/`,
-`achievements.txt`, `synchronized_dynamic_tokens/`.
+The former 39 systems with no reference text — counted as the rows tagged
+`gap (script)`, `gap (AI)` or `gap (cos)` in
+[common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md)
+(19 script + 6 AI + 14 cosmetic) — now all have reference text: 22 are
+covered (see the Covered table) and 17 are partial (see above). No
+`common/` system from the 1.20.1.0 census remains uncovered; 0 systems are
+left. The index of every entry, covered or not, lives in
+[common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md).
 
 Not vanilla: one install in the wild carried `msgrdk_achievements.json` —
 a third-party leftover. Never document from it.
 
-Non-`common` surfaces: `map/` deep-editing has an orientation page
+Non-`common` surfaces are not part of this census and remain as before:
+`map/` deep-editing has an orientation page
 ([map-modding.md](../skills/hoi4-modding/references/map-modding.md));
 `gfx/` pipelines, `sound/`/`music/`, `tutorial/` remain out of scope.
 

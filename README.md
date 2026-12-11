@@ -3,7 +3,7 @@
 [![CI](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml/badge.svg)](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Status: usable.** Skill + tools verified against HOI4 **1.20.1.0**.
+> **Status: usable.** Skill + tools verified against HOI4 **1.20+** (currently 1.20.1.0).
 > See the [changelog](CHANGELOG.md).
 
 Verified, game-derived Agent Skill and tooling for AI-assisted
@@ -23,7 +23,7 @@ official documentation shipped inside the game install.
   loop. The skill refuses to claim a mod works without evidence.
 - **Honest claims.** Every hard claim in the skill is tied to a source
   (game docs, game file, or observed log) in
-  [docs/claims-register.md](docs/claims-register.md) — 203 claims and
+  [docs/claims-register.md](docs/claims-register.md) — 350 claims and
   counting.
 - **MIT.** Free to fork, embed and build on (unlike CC-licensed
   alternatives).
@@ -65,7 +65,7 @@ skill:
 
 - **Router** (`skills/hoi4-modding/SKILL.md`): core rules (scope flow, encoding, verification),
   evidence lanes (lint → log triage → game run), and a routing table.
-- **31 references** (loaded on demand): every `common/` system from AI
+- **35 references** (loaded on demand): every `common/` system from AI
   strategy and characters through peace conferences, special projects,
   performance profiling and map orientation — full map in
   [docs/coverage.md](docs/coverage.md), directory-level index in

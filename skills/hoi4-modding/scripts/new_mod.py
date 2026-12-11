@@ -43,7 +43,7 @@ tags={{
 \t"Events"
 }}
 name="{title}"
-supported_version="1.19.*"
+supported_version="1.20.*"
 path="mod/{name}"
 """
 
@@ -52,7 +52,7 @@ tags={{
 \t"Events"
 }}
 name="{title}"
-supported_version="1.19.*"
+supported_version="1.20.*"
 """
 
 

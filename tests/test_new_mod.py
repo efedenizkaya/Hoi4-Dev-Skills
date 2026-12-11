@@ -11,7 +11,9 @@ def test_scaffold_generates_complete_skeleton(tmp_path):
     descriptor = (tmp_path / "my_cool_mod.mod").read_text(encoding="utf-8")
     assert 'name="My Cool Mod"' in descriptor
     assert 'path="mod/my_cool_mod"' in descriptor
+    assert 'supported_version="1.20.*"' in descriptor
     inner = (mod / "descriptor.mod").read_text(encoding="utf-8")
+    assert 'supported_version="1.20.*"' in inner
     assert "path=" not in inner
     # folder tree
     for d in ["events", "common/national_focus", "common/decisions/categories",

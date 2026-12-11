@@ -2,7 +2,8 @@
 name: hoi4-modding
 description: >
   Verified Hearts of Iron IV modding knowledge for writing, reviewing and
-  debugging HOI4 mod code. Use for ANY task involving HOI4 mods or Paradox
+  debugging HOI4 mod code, for the HOI4 1.20+ line (currently verified
+  against 1.20.1.0). Use for ANY task involving HOI4 mods or Paradox
   script: events, national focus trees, decisions, ideas and modifiers,
   national spirits, characters, MIOs, tech trees, scripted GUIs, variables,
   localisation, mod structure, .mod descriptors, error.log triage and
@@ -32,7 +33,7 @@ mods. Grounded in the game's own machine-generated documentation
 through the game's own error log — not through memory, not through wiki
 scrapes.
 
-> **Verified against HOI4 1.20.1.0 on 2026-12-11** (1.19.4.1 + 1.19.5.0 + 1.20.0.0 + 1.20.1.0 data retained under extracted/ for version_diff comparisons).
+> **Verified against HOI4 1.20+ (currently 1.20.1.0) on 2026-12-11** (1.19.4.1 + 1.19.5.0 + 1.20.0.0 + 1.20.1.0 data retained under extracted/ for version_diff comparisons).
 > The game changes every patch; this stamp goes stale by design. Re-derive
 > current data instead of trusting it:
 >
@@ -146,6 +147,10 @@ Read only what the task needs:
 | Player-visible symptom, cause unknown ("X shows raw", "tree missing", "icon ?") | [references/symptoms.md](references/symptoms.md) |
 | Control flow: if/limit, random_list, scope iteration, event targets | [references/control-flow.md](references/control-flow.md) |
 | "What is `common/<x>`?" — directory map of the whole folder | [references/common-directory-index.md](references/common-directory-index.md) |
+| Common script systems A: triggered/event modifiers, scripted diplomacy, resistance/compliance, tag aliases, tech sharing | [references/common-script-systems-a.md](references/common-script-systems-a.md) |
+| Common script systems B: scorers, MTTH, operation phases/tokens, strategic locations, scientist traits, acclimatation | [references/common-script-systems-b.md](references/common-script-systems-b.md) |
+| AI and world systems: ai_areas, ai_equipment, ai_faction_theaters, ai_navy, attitudes, personalities, aces, weather, factions, resources, timed activities | [references/common-ai-and-world.md](references/common-ai-and-world.md) |
+| Cosmetic/UI systems: frontend, profile backgrounds/pictures, collections, ribbons, unit medals, focus inlays, region colors, alerts, achievements, dynamic tokens | [references/cosmetic-and-ui-systems.md](references/cosmetic-and-ui-systems.md) |
 | Custom UIs (scripted GUIs, .gui windows) | [references/scripted-gui.md](references/scripted-gui.md) |
 | Units, battalions, equipment, division designer | [references/units-and-equipment.md](references/units-and-equipment.md) |
 | Balance of Power (BoP) | [references/balance-of-power.md](references/balance-of-power.md) |

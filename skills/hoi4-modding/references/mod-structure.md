@@ -19,7 +19,7 @@ tags={
 	"Focus Tree"
 }
 name="My Mod"
-supported_version="1.19.*"
+supported_version="1.20.*"
 path="mod/mymod"
 ```
 
@@ -30,7 +30,7 @@ path="mod/mymod"
 - A second `descriptor.mod` inside the mod folder is required for Workshop
   uploads (same fields, no `path`). CLAIM(descriptor-inside)
 - `supported_version` mismatch triggers the load-warning screen; wildcard
-  `1.19.*` survives minor patches.
+  `1.20.*` survives minor patches within the 1.20+ line.
 
 ## Folder map (what the game reads from a mod)
 

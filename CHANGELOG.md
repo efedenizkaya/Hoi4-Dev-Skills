@@ -1,16 +1,47 @@
 # Changelog
 
-## Unreleased — audit fixes (2026-12-11)
+## 1.5.0 — coverage expansion for the 39 former gaps + HOI4 1.20+ wording (2026-12-11)
 
-- Coverage-gap census recounted from the `gap (script|AI|cos)` rows in
-  `common-directory-index.md`: 39 systems (19 script + 6 AI + 14 cosmetic).
-  `docs/coverage.md` now enumerates exactly those 39, superseding the
-  earlier gap figures in the 1.3.x entries below.
+- **Coverage complete for the 1.20.1.0 `common/` census: 0 uncovered
+  systems left.** The 39 systems formerly listed as uncovered (19 script
+  + 6 AI + 14 cosmetic, recounted from the `gap (script|AI|cos)` rows in
+  `common-directory-index.md`) now all have reference text: 22 covered and
+  17 partial (`triggered_modifiers.txt`, `event_modifiers.txt`, `mtth/`,
+  and the 14 cosmetic/UI systems). This supersedes the earlier gap
+  figures in the 1.3.x entries below, which described the pre-expansion
+  state. Four new references: `common-script-systems-a.md` (triggered/
+  event modifiers, scripted diplomatic actions, resistance activity and
+  compliance modifiers, country tag aliases, technology sharing),
+  `common-script-systems-b.md` (scorers, MTTH, operation phases/tokens,
+  strategic locations, scientist traits, acclimatation),
+  `common-ai-and-world.md` (ai_areas, ai_equipment, ai_faction_theaters,
+  ai_navy, ai_attitudes, ai_personalities, aces, weather, factions,
+  resources, timed_activities) and `cosmetic-and-ui-systems.md` (frontend,
+  profile backgrounds/pictures, collections, ribbons, unit medals, focus
+  inlay windows, unit_tags, generation, region colors, graphical culture,
+  alerts, achievements, synchronized dynamic tokens).
+  `docs/coverage.md` and `common-directory-index.md` updated to match
+  (22 covered rows, 17 partial rows, Uncovered section now 0).
+- **Claims register: 203 → 350 claims** (+147 rows: script systems A 29,
+  B 31, AI/world 19, cosmetic/UI 68; no duplicate ids). The new claims are
+  file-read against the 1.20.1.0 install (the vanilla file read is named
+  in each row's Source); 89 of the 147 new rows carry
+  `[unverified]` — they are leads read off shipped files/comments, not
+  checked in-game. References: 31 → 35.
+- **User-facing version wording is now HOI4 1.20+** (README status line,
+  SKILL.md description/header, generated `supported_version="1.20.*"` in
+  `new_mod.py` descriptors and the docs samples), instead of a single
+  pinned patch. The exact stamp is unchanged where the tooling compares
+  versions: SKILL.md frontmatter still reads
+  `game-version-verified: "1.20.1.0"` and `verified-on: "2026-12-11"`, so
+  `stale_check.py` still compares exact versions.
 - Units file count corrected to 298 (files under `common/units`, recursive,
   1.20.1.0 install) everywhere it appears.
 - Four unverified claims-register rows no longer claim a count-based
   re-verification; kits re-validated against 1.20.1.0; tutorial, MCP,
   README and SKILL.md command-path fixes. Details in the commit message.
+- **Repo version bumped to 1.5.0** (metadata.json + pyproject.toml, kept
+  in sync by the version-consistency test).
 
 ## 1.4.0 — HOI4 1.20.1.0 re-verification
 
@@ -77,7 +108,7 @@ resolved as a working agreement in 0.34.0), a second Rust MCP server
   vanilla MIO equipment-stat warnings. Register 202 claims.
 - Gap list: 41 → 39 systems (script_constants/script_enums covered;
   39 = rows tagged gap (script|AI|cos) in common-directory-index.md,
-  19+6+14 — see Unreleased note above).
+  19+6+14; those 39 are now covered/partial — see the 1.5.0 entry above).
 
 ## 1.3.0 — 1.20 coverage census, small-systems reference, CI trim
 
@@ -86,7 +117,7 @@ resolved as a working agreement in 0.34.0), a second Rust MCP server
   peace_conference 35→37, special_projects 13→17) and coverage.md now
   carries a categorized 41-system gap list ranked by modder value
   (recounted as 39 after script_constants/script_enums were covered
-  in 1.3.1 — see Unreleased note above)
+  in 1.3.1; all 39 since covered/partial — see the 1.5.0 entry above)
   (script-facing / AI-internal / cosmetic tier) replacing the old
   four-row uncovered table. All reference code blocks re-validated
   against 1.20 data by the game-data tests (effect names + sprites).
