@@ -7,7 +7,7 @@ body:
     attributes:
       label: Game version
       description: From the extractor output or launcher-settings.json rawVersion
-      placeholder: "1.19.4.1"
+      placeholder: "1.20.1.0"
     validations:
       required: true
   - type: textarea

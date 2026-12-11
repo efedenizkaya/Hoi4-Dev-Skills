@@ -2,9 +2,15 @@
 
 Navigational map of every entry in the game's `common/` folder — what it
 holds and where this skill covers it. File counts measured on a real
-**1.20.1.0** install (2026-12-11); expect drift per patch (re-derive with
-`scripts/stale_check.py`). Purposes here are one-line orientation only —
-behavioral claims live in the linked references and the claims register.
+**1.20.1.0** install (2026-12-11): each count is the files under that
+`common/` entry, recursive (94 entries). Expect drift per patch —
+re-derive the counts by counting files under `<install>/common/`, and
+the versioned script data with `scripts/extract.py`;
+`scripts/stale_check.py` only tells you whether the skill's verified
+version matches the install. CLAIM(directory-index-counts) Purposes here
+are one-line orientation only — apart from that marked census count,
+this index makes no independent claim; behavioral claims live in the
+linked references and the claims register.
 
 Gap tiers match [docs/coverage.md](../../../docs/coverage.md):
 **gap (script)** = worth documenting next, **gap (AI)** = advanced,
@@ -113,5 +119,7 @@ Gap tiers match [docs/coverage.md](../../../docs/coverage.md):
   here first; if it is a gap tier, say so and check the actual vanilla
   files in the user's install instead of guessing from memory.
 - File counts drift with every patch — the number is an orientation, not
-  a contract. `scripts/stale_check.py` tells you whether the skill's
-  verified version matches the install.
+  a contract. Re-derive them by counting files under `<install>/common/`
+  (recursive, per entry); `scripts/extract.py` re-derives the versioned
+  script data for your install, and `scripts/stale_check.py` tells you
+  whether the skill's verified version matches the install.

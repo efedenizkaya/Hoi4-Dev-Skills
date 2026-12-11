@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — audit fixes (2026-12-11)
+
+- Coverage-gap census recounted from the `gap (script|AI|cos)` rows in
+  `common-directory-index.md`: 39 systems (19 script + 6 AI + 14 cosmetic).
+  `docs/coverage.md` now enumerates exactly those 39, superseding the
+  earlier gap figures in the 1.3.x entries below.
+- Units file count corrected to 298 (files under `common/units`, recursive,
+  1.20.1.0 install) everywhere it appears.
+- Four unverified claims-register rows no longer claim a count-based
+  re-verification; kits re-validated against 1.20.1.0; tutorial, MCP,
+  README and SKILL.md command-path fixes. Details in the commit message.
+
 ## 1.4.0 — HOI4 1.20.1.0 re-verification
 
 `python tools/stale_check.py` caught the drift (the tool working as
@@ -63,14 +75,18 @@ resolved as a working agreement in 0.34.0), a second Rust MCP server
   `data = int|fixed_point|complex`), the `constant:` access prefix, the
   reload-doesn't-propagate gotcha, and the enum-file grammar with the
   vanilla MIO equipment-stat warnings. Register 202 claims.
-- Gap list: 37 → 35 systems (script_constants/script_enums covered).
+- Gap list: 41 → 39 systems (script_constants/script_enums covered;
+  39 = rows tagged gap (script|AI|cos) in common-directory-index.md,
+  19+6+14 — see Unreleased note above).
 
 ## 1.3.0 — 1.20 coverage census, small-systems reference, CI trim
 
 - **Coverage re-census on the real 1.20.0.0 install** (still 94
   `common/` systems): stale file counts corrected (units 296→298,
   peace_conference 35→37, special_projects 13→17) and coverage.md now
-  carries a categorized 37-system gap list ranked by modder value
+  carries a categorized 41-system gap list ranked by modder value
+  (recounted as 39 after script_constants/script_enums were covered
+  in 1.3.1 — see Unreleased note above)
   (script-facing / AI-internal / cosmetic tier) replacing the old
   four-row uncovered table. All reference code blocks re-validated
   against 1.20 data by the game-data tests (effect names + sprites).

@@ -3,7 +3,10 @@
 End-to-end traces of realistic requests. Each one shows which lane the
 agent takes, which references it reads, and the exact verification that
 closes the task. Each ends with a "this is NOT" list to prevent scope
-creep.
+creep. These traces are illustrative routing examples, not an
+independent source: they make no independent claim about game behaviour
+beyond the references and tools they point at (the few behavioural
+assertions they repeat are marked where they occur).
 
 ## Example 1: "Add a decision that gives 5% stability for 50 PP"
 
@@ -11,8 +14,8 @@ creep.
 2. **Discover first**: `scripts/find.py <existing_namespace> --mod <dir>` —
    reuse the mod's namespace and category if one fits.
 3. **Write**: decision inside the category block, `cost = 50`
-   (political power), `complete_effect = { add_stability = 0.05 }`, loc
-   keys wired.
+   (political power) CLAIM(decision-cost-political-power),
+   `complete_effect = { add_stability = 0.05 }`, loc keys wired.
 4. **Verify**: `scripts/validate.py <mod_dir>` — zero new findings;
    in-game check is the user's.
 - **This is NOT**: a reason to touch the mod's other decisions, or to add
@@ -23,8 +26,9 @@ creep.
 1. **Route**: [symptoms.md](symptoms.md) row → loc issue.
 2. **Verify**: validator `missing-loc-key` / `loc-file-encoding` rules
    pinpoint the file and line (`definite` label).
-3. **Fix**: add the key to the correct language file with BOM; if the file
-   was BOM-less, warn that ALL its keys were dead, not just this one.
+3. **Fix**: add the key to the correct language file with BOM
+   CLAIM(loc-bom); if the file was BOM-less, warn that ALL its keys were
+   dead, not just this one.
 - **This is NOT**: an excuse to rewrite the mod's localisation layout, or
   to rename keys that DO resolve.
 
@@ -32,8 +36,9 @@ creep.
 
 1. **Route**: [national-focus.md](national-focus.md) common-bugs section.
 2. **Check in order**: duplicate focus id (validator `duplicate-focus-id`
-   covers events only — grep), tree `country` weight block still selects
-   this tag, `allow_branch` trigger, file still overrides vanilla
+   covers events only — grep) CLAIM(focus-dup-silent), tree `country`
+   weight block still selects this tag, `allow_branch` trigger, file
+   still overrides vanilla
    (same relative path).
 3. **Verify**: validator clean + user confirms in-game render.
 - **This is NOT**: a license to restructure the whole tree.

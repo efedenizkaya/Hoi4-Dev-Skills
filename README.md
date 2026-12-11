@@ -23,7 +23,7 @@ official documentation shipped inside the game install.
   loop. The skill refuses to claim a mod works without evidence.
 - **Honest claims.** Every hard claim in the skill is tied to a source
   (game docs, game file, or observed log) in
-  [docs/claims-register.md](docs/claims-register.md) — 202 claims and
+  [docs/claims-register.md](docs/claims-register.md) — 203 claims and
   counting.
 - **MIT.** Free to fork, embed and build on (unlike CC-licensed
   alternatives).
@@ -63,7 +63,7 @@ Paste any of these to an agent with the skill installed:
 `skills/hoi4-modding/` is an [Agent Skills](https://agentskills.io)-compliant
 skill:
 
-- **Router** (`SKILL.md`): core rules (scope flow, encoding, verification),
+- **Router** (`skills/hoi4-modding/SKILL.md`): core rules (scope flow, encoding, verification),
   evidence lanes (lint → log triage → game run), and a routing table.
 - **31 references** (loaded on demand): every `common/` system from AI
   strategy and characters through peace conferences, special projects,
@@ -99,9 +99,11 @@ Install details and agent support tiers:
 | `tools/playtest.py` | structured in-game test definitions; you launch the game, the tool grades the error-log diff |
 | `tools/balance_lab.py` | static per-country strength snapshot from history files |
 | `tools/new_mod.py` | mod skeleton generator — output passes the validator out of the box |
+| `tools/run_evals.py` | eval harness — grade mod directories against eval definitions (`--self-test` proves the shipped kits satisfy their gates) |
+| `tools/pdx_doc_parser.py` | parser for the game's machine-generated `documentation/*.md` files (used by `extract.py`) |
 
 Python 3.10+, stdlib only — CI exercises it on the maintainer's
-self-hosted Windows runner (Python 3.14) via `ci.yml`; other platforms
+self-hosted Windows runner (Python 3.14) via `.github/workflows/ci.yml`; other platforms
 and versions are untested. Details:
 [docs/setup-game-data.md](docs/setup-game-data.md).
 

@@ -1,7 +1,10 @@
 # Version migration workflow (new HOI4 patch)
 
 A patch lands → reference data goes stale → this is the ordered recovery
-run. Every step uses a tool that ships with this skill.
+run. Every step uses a tool that ships with this skill. This page is a
+workflow, not a behavioural reference: it makes no independent claim
+about game behaviour; sourced claims live in the claims register and the
+linked references.
 
 ## 1. Capture the new baseline
 
@@ -34,8 +37,9 @@ python scripts/override_audit.py --mod <mod_dir> --game-dir <game>
 ```
 
 Every `exact-replace` row is a file whose vanilla counterpart changed in
-the patch — the stale mod copy now hides the new content. Refresh or
-convert to additive (see [mod-structure.md](mod-structure.md)).
+the patch — the stale mod copy now hides the new content.
+CLAIM(full-file-replace) `[unverified]` Refresh or convert to additive
+(see [mod-structure.md](mod-structure.md)).
 
 ## 4. Re-verify the claims register
 

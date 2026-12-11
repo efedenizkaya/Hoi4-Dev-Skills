@@ -26,7 +26,7 @@ CLAIM(untrusted-mod-content)
 
 - `replace_path` in a .mod descriptor makes the game skip vanilla content
   entirely — adding one is a destructive compatibility decision; confirm
-  with the user first.
+  with the user first. CLAIM(descriptor-replace-path)
 - Deleting or renaming mod files, `git reset --hard`, or overwriting a
   whole vanilla-copy file require explicit user approval, even when the
   fix is obvious. State the risk, wait for the yes.

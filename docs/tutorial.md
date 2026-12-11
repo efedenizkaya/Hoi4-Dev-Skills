@@ -28,11 +28,11 @@ python tools/extract.py
 Expected output:
 
 ```
-game version : 1.19.4.1
-effects      : 553
-triggers     : 596
+game version : 1.20.1.0
+effects      : 554
+triggers     : 601
 modifiers    : 1132 across 19 scopes
-written to   : extracted\1.19.4.1
+written to   : extracted\1.20.1.0
 ```
 
 If the game was not found, set `HOI4_GAME_DIR` to the install folder
@@ -51,7 +51,7 @@ tags={
 	"Events"
 }
 name="My First Mod"
-supported_version="1.19.*"
+supported_version="1.20.*"
 path="mod/my_first_mod"
 ```
 

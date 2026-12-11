@@ -1,14 +1,14 @@
 {
-  "target_contract": "HOI4 1.19.4.1 (Operation Postern)",
+  "target_contract": "HOI4 1.20.1.0 (Operation Postern)",
   "method": "Structural lint via scripts/validate.py with --data and --game-dir; binding semantics sourced from the game's own common/scripted_guis/_documentation.md",
   "checks": [
     {
-      "tool": "validate.py --data + --game-dir",
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/scripted-gui-kit --data extracted/1.20.1.0 --game-dir <install>",
       "result": "0 errors, 0 warnings (sprites GFX_focus_generic_industry_3 and GFX_button_small verified against the real gfx inventory)"
     },
     {
       "tool": "claims-register.md",
-      "result": "sgui-files, sgui-minimal, sgui-context-types, sgui-binding-silent verified 2026-10-31"
+      "result": "sgui-files, sgui-minimal, sgui-context-types, sgui-binding-silent verified 2026-11-17"
     }
   ],
   "native_game_tested": false,
@@ -19,5 +19,6 @@
   "external_inputs": [
     "User's mod namespace",
     "Owning decision category"
-  ]
+  ],
+  "static_verified_against": "1.20.1.0 install, 2026-12-11"
 }

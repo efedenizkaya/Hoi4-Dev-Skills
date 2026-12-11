@@ -1,18 +1,18 @@
 {
-  "target_contract": "HOI4 1.19.4.1 (Operation Postern)",
+  "target_contract": "HOI4 1.20.1.0 (Operation Postern)",
   "method": "Structural lint via scripts/validate.py incl. focus rules; patterns sourced from vanilla germany.txt and claims register",
   "checks": [
     {
-      "tool": "validate.py",
-      "result": "0 errors, 0 warnings (focus rules active: prerequisites, bidirectional mutual exclusion, grid overlap)"
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/focus-kit",
+      "result": "0 errors, 1 warning (unknown-idea-reference: mymod_rearm_idea not defined in mod or vanilla; placeholder token the user replaces; focus rules active: prerequisites, bidirectional mutual exclusion, grid overlap)"
     },
     {
       "tool": "claims-register.md",
-      "result": "focus-tree-placement, focus-fields, focus-cost-weeks, focus-tree-selection, mutual-exclusive-both rows verified 2026-10-30/31"
+      "result": "focus-tree-placement, focus-fields, mutual-exclusive-both rows verified 2026-10-30; focus-cost-weeks, focus-tree-selection rows verified 2026-11-17 (claims-register.md Checked dates)"
     },
     {
-      "tool": "validate.py --data extracted/1.19.4.1 --game-dir <install>",
-      "result": "0 errors, 0 warnings \u2014 focus rules (prereq/bidirectional ME/overlap) + sprite names vs real game gfx + loc BOM; tree selection matches vanilla factor=0 pattern"
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/focus-kit --data extracted/1.20.1.0 --game-dir <install>",
+      "result": "0 errors, 1 warning (unknown-idea-reference: mymod_rearm_idea placeholder) \u2014 focus rules (prereq/bidirectional ME/overlap) + sprite names vs real game gfx + loc BOM; tree selection matches vanilla factor=0 pattern"
     }
   ],
   "native_game_tested": false,
@@ -24,5 +24,5 @@
     "User's mod namespace (replace `mymod`)",
     "Owning country tag (modifier in the tree's country block)"
   ],
-  "static_verified_against": "1.19.4.1 install, 2026-10-31"
+  "static_verified_against": "1.20.1.0 install, 2026-12-11"
 }

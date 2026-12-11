@@ -158,14 +158,14 @@ Read only what the task needs:
 | Late-game lag, profiling, script cost | [references/performance.md](references/performance.md) |
 | New HOI4 patch landed — recovery run | [references/version-migration.md](references/version-migration.md) |
 | Full mod health report (validator + duplicates + overrides + loc) | `scripts/doctor.py --mod <dir>` |
-| Structured in-game playtest (definitions + evidence evaluation) | `scripts/playtest.py run/evaluate --tests <playtests.json>` — user launches, tool grades |
-| Project memory: scenario, countries, characters, timeline, relations + consistency check | `scripts/architect.py init/add-*/check --project <file.json>` |
-| Cross-mod conflict report (id collisions, shared shadows, loc fights) | `scripts/compat.py --mod <a> --mod <b> [...]` |
+| Structured in-game playtest (definitions + evidence evaluation) | `scripts/playtest.py run --tests <playtests.json>` then `scripts/playtest.py evaluate --tests <playtests.json> --baseline <baseline.log> --after <after.log>` — user launches, tool grades CLAIM(playtest-tool) |
+| Project memory: scenario, countries, characters, timeline, relations + consistency check | `scripts/architect.py init --name "<Mod Name>" --project <file.json>`, then `add-country`/`add-character`/`add-timeline`/`add-content`/`add-relation ... --project <file.json>`, and `check --project <file.json>` CLAIM(architect-tool) |
+| Cross-mod conflict report (id collisions, shared shadows, loc fights) | `scripts/compat.py --mod <a> --mod <b> [...]` CLAIM(compat-lab) |
 | Missing texture files referenced by mod .gfx | validator rule `missing-texture-file` (game-dir aware) |
 | Is my skill stale for this game install? | `scripts/stale_check.py` |
 | Official description + scopes for one effect/trigger/modifier | `scripts/find.py --record <name> --data extracted/<version>` |
-| Which events fire which (chain graph, dangling targets) | `scripts/chain_map.py <mod_dir> --show-undefined` |
-| Focus tree graph: unreachable, cycles, critical path, HTML preview | `scripts/focus_map.py <mod_dir> [--html out.html]` |
+| Which events fire which (chain graph, dangling targets) | `scripts/chain_map.py <mod_dir> --show-undefined` CLAIM(chain-map) |
+| Focus tree graph: unreachable, cycles, critical path, HTML preview | `scripts/focus_map.py <mod_dir> [--html out.html]` CLAIM(focus-map-tool) |
 | Generate translation stubs for missing loc keys | `scripts/loc_sync.py --mod <dir> --lang german[,french]` — writes only `zz_sync_l_<lang>.yml` |
 | Start a new event from a template | [assets/kits/event-kit/](assets/kits/event-kit/MANIFEST) |
 | Start a new decision from a template | [assets/kits/decision-kit/](assets/kits/decision-kit/MANIFEST) |

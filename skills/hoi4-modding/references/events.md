@@ -167,7 +167,9 @@ desc = {
 }
 ```
 
-The FIRST block whose trigger passes wins. CLAIM(multi-desc)
+The FIRST block whose trigger passes wins. CLAIM(multi-desc) The
+`text =` keys are localisation references (the validator checks them).
+CLAIM(desc-block-loc)
 
 ### Complete option field set (census)
 

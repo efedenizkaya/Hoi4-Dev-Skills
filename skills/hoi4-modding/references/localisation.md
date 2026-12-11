@@ -21,6 +21,9 @@ l_english:
   CLAIM(loc-bom)
 - One `l_english:` header line; entries indented with **one space**; keys
   end with `:<version>` (`:0`, `:1` — version is cosmetic).
+- The `l_<lang>:` header must match the folder, and duplicate keys in one
+  file are overwrite bugs (last wins); the validator flags both
+  (`loc-language-mismatch`, `duplicate-loc-key`). CLAIM(loc-hygiene)
 - `\n` newline; escape `"` as needed inside the quoted text.
 - Descending files override earlier ones (load order); `localisation/
   replace/` overrides vanilla keys of every language dir with one file.

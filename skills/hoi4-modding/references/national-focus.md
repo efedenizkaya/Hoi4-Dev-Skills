@@ -48,6 +48,11 @@ focus_tree = {
 
 CLAIM(focus-fields)
 
+Separate `prerequisite` blocks are AND (all required); multiple
+`focus =` entries in one block are OR (any branch unlocks it) — this
+AND/OR split is what a critical-path calculation must honour.
+CLAIM(critical-path-and-or)
+
 ## Positioning rules
 
 - `x`/`y` are grid coordinates on the tree: `x` = column, `y` = row

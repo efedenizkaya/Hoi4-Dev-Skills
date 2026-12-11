@@ -43,13 +43,18 @@ so contributors can pick work and users can check before trusting.
 - `equipment_groups` (referenced from MIO/units pages)
 - `country_leader` (folded into characters.md)
 
-## Uncovered (1.20.1.0 census: 37 systems with no reference text — pick from here)
+## Uncovered (1.20.1.0 census: 39 systems with no reference text — pick from here)
+
+Counted as the rows tagged `gap (script)`, `gap (AI)` or `gap (cos)` in
+[common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md):
+19 script + 6 AI + 14 cosmetic = 39. The lists below enumerate exactly
+those 39 entries.
 
 Ranked by modder value. `defines` stays partial (blast-radius warning in
 [misc-systems.md](../skills/hoi4-modding/references/misc-systems.md)).
 
-Script-facing — worth documenting next (35 systems left; the index of
-every entry, covered or not, lives in
+Script-facing — worth documenting next (39 systems left in total; the
+index of every entry, covered or not, lives in
 [common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md)):
 
 | System | Notes |
@@ -63,6 +68,8 @@ every entry, covered or not, lives in
 | `operation_phases/`, `operation_tokens/`, `strategic_locations/` | operations internals — pairs with operations.md |
 | `scientist_traits/` | special-project scientists — pairs with special-projects.md |
 | `acclimatation.txt` | weather adaptation for units |
+| `aces/`, `weather.txt` | air ace definitions; weather system definitions |
+| `factions/`, `resources/`, `timed_activities/` | faction definitions and rules; strategic resource definitions; timed country activities |
 
 AI-internal (advanced, lower priority): `ai_areas/`, `ai_equipment/`,
 `ai_faction_theaters/`, `ai_navy/`, `ai_attitudes.txt`,
@@ -71,7 +78,8 @@ AI-internal (advanced, lower priority): `ai_areas/`, `ai_equipment/`,
 Cosmetic/UI tier (out of scope like `gfx/`, `sound/`, `tutorial/`):
 `frontend/`, `profile_backgrounds/`, `profile_pictures/`, `collections/`,
 `ribbons/`, `unit_medals/`, `focus_inlay_windows/`, `region_colors.txt`,
-`graphicalculturetype.txt`, `alerts.txt`, `generation/`, `unit_tags/`.
+`graphicalculturetype.txt`, `alerts.txt`, `generation/`, `unit_tags/`,
+`achievements.txt`, `synchronized_dynamic_tokens/`.
 
 Not vanilla: one install in the wild carried `msgrdk_achievements.json` —
 a third-party leftover. Never document from it.
@@ -84,11 +92,14 @@ Non-`common` surfaces: `map/` deep-editing has an orientation page
 
 | Tool | Job |
 |---|---|
-| `scripts/extract.py` | game docs → JSON |
-| `scripts/validate.py` | lint + silent-failure rules |
-| `scripts/error_triage.py` | log classify/diff |
-| `scripts/find.py` | identifier index |
-| `scripts/version_diff.py` | patch migration diff |
-| `scripts/override_audit.py` | vanilla shadow inventory |
-| `scripts/loc_report.py` | multi-language coverage |
-| `scripts/new_mod.py` | mod skeleton |
+| `tools/extract.py` | game docs → JSON |
+| `tools/validate.py` | lint + silent-failure rules |
+| `tools/error_triage.py` | log classify/diff |
+| `tools/find.py` | identifier index |
+| `tools/version_diff.py` | patch migration diff |
+| `tools/override_audit.py` | vanilla shadow inventory |
+| `tools/loc_report.py` | multi-language coverage |
+| `tools/new_mod.py` | mod skeleton |
+
+Repository-checkout paths are shown (`tools/`); the installed skill ships
+the same implementations under `skills/hoi4-modding/scripts/`.

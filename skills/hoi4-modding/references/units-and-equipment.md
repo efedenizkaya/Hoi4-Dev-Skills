@@ -1,6 +1,7 @@
 # Units, equipment and the division designer
 
-The biggest system in `common/` (296 files). Two databases plus the
+The biggest system in `common/` (298 files, measured as files under
+`common/units`, recursive, on a 1.20.1.0 install). Two databases plus the
 designer glue — and the game ships its own equipment documentation at
 `common/units/equipment/_documentation.md`.
 
