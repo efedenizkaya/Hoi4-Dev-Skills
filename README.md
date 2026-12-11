@@ -6,8 +6,10 @@
 > **Status: usable.** Skill + tools verified against HOI4 **1.20+** (currently 1.20.1.0).
 > See the [changelog](CHANGELOG.md).
 
-Verified, game-derived Agent Skill and tooling for AI-assisted
-**Hearts of Iron IV** modding. Makes AI coding assistants (Claude Code,
+Verified, game-derived **bundle of Agent Skills** and tooling for
+AI-assisted **Hearts of Iron IV** modding: a domain skill that writes
+and debugs mod code, plus process skills for finding the idea and
+planning the build. Makes AI coding assistants (Claude Code,
 Codex, Cursor, Gemini CLI, OpenCode, ZCode, …) write mod code that the
 game itself accepts — checked against the game's own error logs and the
 official documentation shipped inside the game install.
@@ -50,6 +52,9 @@ verified event in ~15 minutes.
 
 Paste any of these to an agent with the skill installed:
 
+- *"I want to make an HOI4 mod but have no idea what — give me 2–3
+  concepts I could actually ship first."*
+- *"Turn this concept into a milestone plan with verification steps."*
 - *"Run the doctor on my mod at `<path>` and give me the top 5 findings."*
 - *"Add a decision that gives 5% stability for 50 political power to my
   mod at `<path>` — then prove it validates."*
@@ -58,21 +63,27 @@ Paste any of these to an agent with the skill installed:
 - *"We just got patch 1.20 — diff the extracted data and tell me what
   broke."*
 
-## The skill
+## The bundle
 
-`skills/hoi4-modding/` is an [Agent Skills](https://agentskills.io)-compliant
-skill:
+This repo is a bundle: every directory under `skills/` is an
+[Agent Skills](https://agentskills.io)-compliant skill, and the
+installers (`install.sh`, `install.ps1`, `install.cmd`) install **all**
+of them (per-skill manifest `.hoi4-installer.json`, uninstall/update/list
+behaviour unchanged). The list of skills is also machine-readable in
+[metadata.json](metadata.json) (`skills` array). New skills join the
+bundle by landing a directory under `skills/` — no installer or test
+changes needed.
 
-- **Router** (`skills/hoi4-modding/SKILL.md`): core rules (scope flow, encoding, verification),
-  evidence lanes (lint → log triage → game run), and a routing table.
-- **35 references** (loaded on demand): every `common/` system from AI
-  strategy and characters through peace conferences, special projects,
-  performance profiling and map orientation — full map in
-  [docs/coverage.md](docs/coverage.md), directory-level index in
-  [references/common-directory-index.md](skills/hoi4-modding/references/common-directory-index.md).
-- **6 asset kits**: copy-paste event, decision, focus, ideas,
-  characters and scripted GUI file sets that pass the validator out of
-  the box.
+| Skill | Loads when | What it does |
+|---|---|
+| `skills/hoi4-modding/` | any task involving HOI4 mod code — events, focus trees, decisions, ideas, MIOs, tech, localisation, debugging | The domain expert. Router (`SKILL.md`): core rules (scope flow, encoding, verification), evidence lanes (lint → log triage → game run), and a routing table to **35 references** (loaded on demand): every `common/` system from AI strategy and characters through peace conferences, special projects, performance profiling and map orientation — full map in [docs/coverage.md](docs/coverage.md), directory-level index in [references/common-directory-index.md](skills/hoi4-modding/references/common-directory-index.md). Plus **6 asset kits**: copy-paste event, decision, focus, ideas, characters and scripted GUI file sets that pass the validator out of the box. |
+| `skills/hoi4-ideation/` | "what should I build?", a vague concept to sharpen, choosing a country/system/theme | Finds and sharpens mod ideas grounded in the real game: extracted effects/triggers/modifiers, the directory index and the claims register; per-slot variant techniques (focus trees, decisions, MIOs, special projects, BoP, raids, operations), first-release scope triage, Workshop differentiation, and a worksheet ending in 2–3 candidate concepts with effort/risk estimates. No gameplay claim without a source or `[unverified]`. |
+| `skills/hoi4-planning/` | a concept is chosen and the user asks how to build it, in what order, or what to verify when | Turns the concept into an implementation plan: mod file layout, milestone slicing (each milestone independently validatable), a verification plan per milestone tied to `validate.py` / `error_triage.py` / `playtest.py` / `architect.py`, a risk list (scope flow, load order/overrides, loc BOM, save compatibility), and a checkbox plan template following [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). |
+
+The process skills point into `hoi4-modding`'s references and tools
+instead of duplicating them, so system facts stay in one place.
+Review and release skills are planned as further bundle entries.
+
 - **Claims register**: every hard claim sourced and version-stamped.
 
 Install details and agent support tiers:

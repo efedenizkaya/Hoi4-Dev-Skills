@@ -1,25 +1,65 @@
-"""Structural lint for the hoi4-modding skill: spec compliance, link
-integrity, claims-register coverage, kit completeness."""
+"""Structural lint for every skill in the bundle: spec compliance, link
+integrity, claims-register coverage, kit completeness.
+
+Walks every ``skills/*`` directory so a new bundle skill (review,
+release, ...) is linted without touching this file. Domain-specific
+checks (asset kits, reference counts) apply only where the material
+exists."""
 
 import re
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parents[1] / "skills" / "hoi4-modding"
-SKILL_MD = SKILL_DIR / "SKILL.md"
-DOCS = Path(__file__).resolve().parents[1] / "docs"
 ROOT = Path(__file__).resolve().parents[1]
+SKILLS_DIR = ROOT / "skills"
+SKILL_DIRS = sorted((d for d in SKILLS_DIR.iterdir() if d.is_dir()), key=lambda d: d.name)
+DOCS = ROOT / "docs"
+
 
 def _frontmatter(text: str) -> dict:
+    """Parse the YAML frontmatter subset these skills use: top-level
+    scalars (including ``>`` folded blocks) plus the nested ``metadata:``
+    mapping. Continuation lines of a folded scalar are joined, so the
+    description length check measures the real string."""
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     assert m, "SKILL.md must open with YAML frontmatter"
-    block = m.group(1)
-    meta = {}
-    for line in block.splitlines():
-        if line.startswith("  ") or ":" not in line:
+    meta: dict = {}
+    current = None
+    for line in m.group(1).splitlines():
+        if line.startswith("  ") and current == "metadata":
+            key, _, value = line.strip().partition(":")
+            meta["metadata"][key.strip()] = value.strip().strip('"')
             continue
-        key, _, value = line.partition(":")
-        meta[key.strip()] = value.strip()
+        if line and not line[0].isspace() and ":" in line:
+            key, _, value = line.partition(":")
+            current = key.strip()
+            value = value.strip()
+            if current == "metadata":
+                meta["metadata"] = {}
+            else:
+                meta[current] = "" if value in (">", "|") else value
+            continue
+        if current and current != "metadata" and line.strip():
+            meta[current] = (meta[current] + " " + line.strip()).strip()
     return meta
+
+
+def _skill_md(skill_dir: Path) -> Path:
+    return skill_dir / "SKILL.md"
+
+
+def _version_tuple(version: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in version.split("."))
+
+
+def _register_ids() -> set[str]:
+    register = (DOCS / "claims-register.md").read_text(encoding="utf-8")
+    return set(re.findall(r"^\|\s*([\w-]+)\s*\|", register, re.M))
+
+
+def test_bundle_has_skills():
+    assert SKILL_DIRS, "skills/ must contain at least one skill directory"
+    for skill_dir in SKILL_DIRS:
+        assert _skill_md(skill_dir).is_file(), skill_dir.name
 
 
 def test_readme_claims_count_matches_register():
@@ -32,61 +72,144 @@ def test_readme_claims_count_matches_register():
 
 
 def test_every_reference_is_routed():
-    """Each references/*.md must appear in the SKILL.md routing table."""
-    routing = SKILL_MD.read_text(encoding="utf-8")
-    for ref in (SKILL_DIR / "references").glob("*.md"):
-        assert f"references/{ref.name}" in routing, ref.name
+    """Each references/*.md of every skill must appear in that skill's
+    SKILL.md routing table."""
+    for skill_dir in SKILL_DIRS:
+        routing = _skill_md(skill_dir).read_text(encoding="utf-8")
+        refs_dir = skill_dir / "references"
+        if not refs_dir.is_dir():
+            continue
+        for ref in refs_dir.glob("*.md"):
+            assert f"references/{ref.name}" in routing, f"{skill_dir.name}: {ref.name}"
 
 
 def test_frontmatter_spec_compliant():
-    text = SKILL_MD.read_text(encoding="utf-8")
-    meta = _frontmatter(text)
-    assert meta["name"] == "hoi4-modding"
-    assert meta["name"] == SKILL_DIR.name
-    assert 0 < len(meta["description"]) <= 1024
-    assert meta["license"] == "MIT"
+    """Every skill: name matches its directory, description present and
+    in spec (1..1024 chars once unfolded), plus the bundle conventions
+    (MIT license, compatibility note, verified-version stamp)."""
+    for skill_dir in SKILL_DIRS:
+        text = _skill_md(skill_dir).read_text(encoding="utf-8")
+        meta = _frontmatter(text)
+        assert meta.get("name") == skill_dir.name, skill_dir.name
+        assert 0 < len(meta.get("description", "")) <= 1024, skill_dir.name
+        assert meta.get("license") == "MIT", skill_dir.name
+        assert meta.get("compatibility"), f"{skill_dir.name}: compatibility missing"
+        assert meta.get("metadata", {}).get("game-version-verified"), (
+            f"{skill_dir.name}: game-version-verified stamp missing")
 
 
-def test_body_under_500_lines():
-    text = SKILL_MD.read_text(encoding="utf-8")
-    body = text.split("---\n", 2)[2]
-    assert body.count("\n") < 500
+def test_no_skill_claims_newer_than_domain_skill():
+    """No bundle skill may claim a game version newer than hoi4-modding
+    (the domain skill carrying stale_check's stamp until re-verified)."""
+    stamps = {}
+    for skill_dir in SKILL_DIRS:
+        meta = _frontmatter(_skill_md(skill_dir).read_text(encoding="utf-8"))
+        stamps[skill_dir.name] = meta["metadata"]["game-version-verified"]
+    domain = _version_tuple(stamps["hoi4-modding"])
+    for name, stamp in stamps.items():
+        assert _version_tuple(stamp) <= domain, f"{name} claims {stamp} > hoi4-modding {stamps['hoi4-modding']}"
 
 
-def test_references_exist_and_are_focused():
-    refs = sorted((SKILL_DIR / "references").glob("*.md"))
+def test_skill_files_under_250_lines():
+    """Bundle entries stay short routers: every SKILL.md (total) and
+    every reference stays under its limit."""
+    for skill_dir in SKILL_DIRS:
+        text = _skill_md(skill_dir).read_text(encoding="utf-8")
+        assert text.count("\n") < 250, f"{skill_dir.name}/SKILL.md"
+        refs_dir = skill_dir / "references"
+        if refs_dir.is_dir():
+            for ref in refs_dir.glob("*.md"):
+                assert ref.read_text(encoding="utf-8").count("\n") < 400, ref.name
+
+
+def test_domain_references_exist():
+    """The domain skill keeps its deep reference set (other skills are
+    thin process routers and are not held to the domain count)."""
+    refs = sorted((SKILLS_DIR / "hoi4-modding" / "references").glob("*.md"))
     assert len(refs) >= 4
-    for ref in refs:
-        assert ref.read_text(encoding="utf-8").count("\n") < 400, ref.name
 
 
 def test_relative_links_resolve():
-    for md in [SKILL_MD, *(SKILL_DIR / "references").glob("*.md")]:
-        text = md.read_text(encoding="utf-8")
-        for target in re.findall(r"\]\(((?:references|assets|docs)/[^)#]+)\)", text):
-            # links in SKILL.md and references are relative to the skill dir
-            resolved = SKILL_DIR / target
-            assert resolved.exists(), f"{md.name}: broken link {target}"
+    """Every relative markdown link in every skill file resolves
+    against the file containing it (repo layout == installed sibling
+    layout for cross-skill links)."""
+    for skill_dir in SKILL_DIRS:
+        md_files = [_skill_md(skill_dir)]
+        refs_dir = skill_dir / "references"
+        if refs_dir.is_dir():
+            md_files += sorted(refs_dir.glob("*.md"))
+        for md in md_files:
+            text = md.read_text(encoding="utf-8")
+            for target in re.findall(r"\]\(([^)\s]+)\)", text):
+                if target.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                path_part = target.split("#")[0]
+                if not path_part:
+                    continue
+                assert (md.parent / path_part).exists(), f"{skill_dir.name}/{md.name}: broken link {target}"
 
 
-def test_claims_marked_in_references_are_registered():
-    text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-    for ref in (SKILL_DIR / "references").glob("*.md"):
-        text += ref.read_text(encoding="utf-8")
-    claimed = set(re.findall(r"CLAIM\(([\w-]+)\)", text))
-    assert claimed, "references must carry CLAIM markers"
-    register = (DOCS / "claims-register.md").read_text(encoding="utf-8")
-    registered = set(re.findall(r"^\|\s*([\w-]+)\s*\|", register, re.M))
-    assert claimed <= registered, claimed - registered
+def test_routing_table_rows_resolve():
+    """Links inside each skill's 'Routing table' section (and any
+    'routing' heading) must resolve — see also test_relative_links_resolve."""
+    for skill_dir in SKILL_DIRS:
+        text = _skill_md(skill_dir).read_text(encoding="utf-8")
+        m = re.search(r"^## Routing table\b(.*?)(?=^## |\Z)", text, re.M | re.S)
+        assert m, f"{skill_dir.name}: SKILL.md needs a Routing table section"
+        for target in re.findall(r"\]\(([^)\s]+)\)", m.group(1)):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            path_part = target.split("#")[0]
+            if path_part:
+                assert (skill_dir / path_part).exists(), f"{skill_dir.name}: routing link {target}"
+
+
+def test_claims_marked_are_registered():
+    """CLAIM(<id>) markers in any skill resolve to claims-register rows."""
+    registered = _register_ids()
+    for skill_dir in SKILL_DIRS:
+        text = _skill_md(skill_dir).read_text(encoding="utf-8")
+        refs_dir = skill_dir / "references"
+        if refs_dir.is_dir():
+            for ref in refs_dir.glob("*.md"):
+                text += ref.read_text(encoding="utf-8")
+        claimed = set(re.findall(r"CLAIM\(([\w-]+)\)", text))
+        assert claimed - registered == set(), f"{skill_dir.name}: {claimed - registered}"
+
+
+def test_metadata_skills_match_directories():
+    import json
+
+    meta = json.loads((ROOT / "metadata.json").read_text(encoding="utf-8"))
+    ids = [s["id"] for s in meta.get("skills", [])]
+    assert sorted(ids) == [d.name for d in SKILL_DIRS], ids
+    for entry in meta["skills"]:
+        assert entry.get("purpose"), entry["id"]
+
+
+def test_installers_cover_every_skill_dir():
+    """install.sh / install.ps1 discover skills/* instead of hardcoding
+    one skill name (install.cmd delegates to install.ps1)."""
+    install_sh = (ROOT / "install.sh").read_text(encoding="utf-8")
+    assert "skills/*/" in install_sh, "install.sh must glob skills/*/"
+    assert 'SKILL_NAME="hoi4-modding"' not in install_sh
+    install_ps1 = (ROOT / "install.ps1").read_text(encoding="utf-8")
+    assert '"skills"' in install_ps1 and "-Directory" in install_ps1, (
+        "install.ps1 must enumerate skills/ directories")
+    assert 'skills\\hoi4-modding' not in install_ps1
+    assert 'skills\\hoi4-modding' not in install_sh
+    assert "install.ps1" in (ROOT / "install.cmd").read_text(encoding="utf-8")
 
 
 def test_kits_complete_per_manifest():
-    kits = sorted((SKILL_DIR / "assets" / "kits").glob("*"))
+    """Asset kits (domain skill only, where present) ship a manifest
+    whose listed files all exist and are relative."""
+    kits_root = SKILLS_DIR / "hoi4-modding" / "assets" / "kits"
+    kits = sorted(kits_root.glob("*")) if kits_root.is_dir() else []
     assert len(kits) >= 2
     for kit in kits:
         manifest = kit / "MANIFEST"
         assert manifest.is_file(), kit.name
         for rel in manifest.read_text(encoding="utf-8").split():
             assert (kit / rel).is_file(), f"{kit.name}/{rel}"
-        for rel in manifest.read_text(encoding="utf-8").split():
             assert not rel.startswith("/"), f"{kit.name}: manifest paths must be relative"

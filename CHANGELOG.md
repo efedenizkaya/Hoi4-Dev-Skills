@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.6.0 — skill bundle: hoi4-ideation + hoi4-planning (2026-12-11)
+
+The repo stops being a single-skill repo and becomes a bundle: HOI4
+modding stays the domain, and the process skills a modder needs join it.
+The existing `hoi4-modding` skill is unchanged — it stays the domain
+expert, and the new skills point into its references and tools instead
+of duplicating them. Adding a skill afterwards (review, release) now
+means landing a directory under `skills/`: the installers and the
+generalised skill tests pick it up automatically.
+
+- **NEW skill `skills/hoi4-ideation/`** — finding and sharpening mod
+  ideas, grounded in the real game: `extracted/<version>/*.json`
+  (effects/triggers/modifiers), the `common/` directory index, and the
+  claims register. Per-slot variant techniques for systems that exist
+  (focus trees, decisions, MIOs, special projects, Balance of Power,
+  raids, intelligence operations, plus ideas/events/characters/AI),
+  first-release scope triage, Workshop differentiation, and an ideation
+  worksheet ending in 2–3 candidate concepts with effort/risk estimates.
+  Honesty rule carried over: no gameplay claim without a source or an
+  `[unverified]` label; effort/risk are `heuristic`.
+- **NEW skill `skills/hoi4-planning/`** — turning a chosen concept into
+  an implementation plan: mod file layout, milestone slicing where every
+  milestone ends validatable, a verification plan per milestone tied to
+  `validate.py`, `error_triage.py`, `playtest.py` and `architect.py`
+  scenario memory, a risk list (scope flow, load order/overrides, loc
+  BOM, save compatibility), and a checkbox plan template following
+  `docs/CONTRIBUTING.md` plan conventions.
+- **Bundle plumbing**: `install.sh`, `install.ps1` (and `install.cmd`
+  via it) now install every directory under `skills/` instead of a
+  hardcoded `hoi4-modding`; per-skill behaviour is unchanged (manifest
+  `.hoi4-installer.json`, `-Agent`/`-Dest` and the POSIX flags,
+  scoped uninstall, `--force` foreign-dir protection, dry-run, update,
+  list). `metadata.json` gains a `skills` array (id + one-line purpose
+  per skill), keeping the existing keys and spec link. README describes
+  the bundle (what each skill is for and when it loads), keeping the
+  verified-against-1.20+ status line and the game-data rules.
+- **Tests generalised**: `tests/test_skill.py` now walks every
+  `skills/*` directory (frontmatter validity, description present and
+  in-spec, routing rows resolve, CLAIM ids resolve to the register,
+  installer coverage of every skill directory). The PowerShell/bash
+  installer smokes additionally assert the new skills install.
+- **Repo version 1.6.0** (metadata.json + pyproject.toml). The new
+  skills carry the same verified stamp as `hoi4-modding`
+  (`game-version-verified: "1.20.1.0"`, 2026-12-11) — nothing claims a
+  game version newer than what is verified. Deliberately left for the
+  next session: review and release skills (the plumbing above is built
+  to take them without further installer/test changes).
+
 ## 1.5.0 — coverage expansion for the 39 former gaps + HOI4 1.20+ wording (2026-12-11)
 
 - **Coverage complete for the 1.20.1.0 `common/` census: 0 uncovered

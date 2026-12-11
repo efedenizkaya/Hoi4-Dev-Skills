@@ -1,9 +1,23 @@
 {
   "name": "hoi4-dev-skills",
-  "description": "Verified, game-derived Agent Skill and tooling for AI-assisted Hearts of Iron IV modding.",
+  "description": "Verified, game-derived Agent Skills bundle and tooling for AI-assisted Hearts of Iron IV modding.",
   "license": "MIT",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "gameVersion": "1.20.1.0",
   "spec": "https://agentskills.io/specification",
-  "repository": "https://github.com/efedenizkaya/Hoi4-Dev-Skills"
+  "repository": "https://github.com/efedenizkaya/Hoi4-Dev-Skills",
+  "skills": [
+    {
+      "id": "hoi4-modding",
+      "purpose": "Domain expert: write, review and debug HOI4 mod code (events, focus trees, decisions, MIOs, localisation, verification) grounded in game-derived data."
+    },
+    {
+      "id": "hoi4-ideation",
+      "purpose": "Find and sharpen mod ideas grounded in the extracted game data, with slot techniques, scope triage and a worksheet ending in 2-3 candidate concepts."
+    },
+    {
+      "id": "hoi4-planning",
+      "purpose": "Turn a chosen concept into an implementation plan: file layout, milestones, per-milestone verification and a risk list."
+    }
+  ]
 }

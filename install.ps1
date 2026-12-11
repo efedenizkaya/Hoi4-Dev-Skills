@@ -1,4 +1,5 @@
-# Install the hoi4-modding skill into AI agent skill directories (Windows).
+# Install every skill in this bundle (every directory under skills/) into
+# AI agent skill directories (Windows).
 # One stored copy (this repo) is copied out to each agent; re-run to update.
 #
 # Usage:
@@ -17,8 +18,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$skillSrc = Join-Path $root "skills\hoi4-modding"
-$skillName = "hoi4-modding"
+
+# Every directory under skills/ is one skill in the bundle; adding a
+# skill there is enough — the installers pick it up automatically.
+$skillDirs = @(Get-ChildItem -Path (Join-Path $root "skills") -Directory | Sort-Object Name)
+if ($skillDirs.Count -eq 0) {
+    Write-Error "no skill directories found under skills/"
+    exit 2
+}
 
 $agents = @{
     claude    = ".claude\skills"
@@ -37,8 +44,10 @@ function Test-InstallerOwned {
     Test-Path (Join-Path $Target $MANIFEST_NAME)
 }
 
-function Install-To {
-    param([string]$TargetDir)
+function Install-One {
+    param([string]$TargetDir, [System.IO.DirectoryInfo]$SkillDir)
+    $skillName = $SkillDir.Name
+    $skillSrc = $SkillDir.FullName
     $target = Join-Path $TargetDir $skillName
     if ((Test-Path $target) -and -not (Test-InstallerOwned $target)) {
         if ($Force) {
@@ -65,11 +74,21 @@ function Install-To {
     Write-Output "installed: $target"
 }
 
+function Install-To {
+    param([string]$TargetDir)
+    foreach ($skillDir in $skillDirs) {
+        Install-One $TargetDir $skillDir
+    }
+}
+
 function List-Agents {
     param([string]$Base)
     foreach ($entry in $agents.GetEnumerator()) {
-        $state = if (Test-Path (Join-Path $Base "$($entry.Value)\$skillName")) { "installed" } else { "not installed" }
-        Write-Output ("{0,-10} {1,-30} {2}" -f $entry.Key, (Join-Path $Base $entry.Value), $state)
+        foreach ($skillDir in $skillDirs) {
+            $skillName = $skillDir.Name
+            $state = if (Test-Path (Join-Path $Base "$($entry.Value)\$skillName")) { "installed" } else { "not installed" }
+            Write-Output ("{0,-10} {1,-30} {2}" -f $entry.Key, (Join-Path $Base "$($entry.Value)\$skillName"), $state)
+        }
     }
 }
 
@@ -78,18 +97,21 @@ function Uninstall-All {
     $removed = 0
     foreach ($entry in $agents.GetEnumerator()) {
         if ($Agent -ne "" -and $entry.Key -ne $Agent) { continue }
-        $target = Join-Path $Base "$($entry.Value)\$skillName"
-        if (Test-Path $target) {
-            if (Test-InstallerOwned $target) {
-                Remove-Item -Recurse -Force $target
-                Write-Output "removed: $target"
-                $removed = 1
-            } elseif ($Force) {
-                Remove-Item -Recurse -Force $target
-                Write-Output "force-removed foreign dir: $target"
-                $removed = 1
-            } else {
-                Write-Output "skip: $target is not installer-managed (use -Force to remove)"
+        foreach ($skillDir in $skillDirs) {
+            $skillName = $skillDir.Name
+            $target = Join-Path $Base "$($entry.Value)\$skillName"
+            if (Test-Path $target) {
+                if (Test-InstallerOwned $target) {
+                    Remove-Item -Recurse -Force $target
+                    Write-Output "removed: $target"
+                    $removed = 1
+                } elseif ($Force) {
+                    Remove-Item -Recurse -Force $target
+                    Write-Output "force-removed foreign dir: $target"
+                    $removed = 1
+                } else {
+                    Write-Output "skip: $target is not installer-managed (use -Force to remove)"
+                }
             }
         }
     }

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Install the hoi4-modding skill into AI agent skill directories.
-# One stored copy (this repo) is copied out to each agent; re-run to update.
+# Install every skill in this bundle (every directory under skills/) into
+# AI agent skill directories. One stored copy (this repo) is copied out to
+# each agent; re-run to update.
 #
 # Usage:
 #   ./install.sh                 # install into every detected agent
 #   ./install.sh --agent claude  # only one agent (see AGENTS below)
-#   ./install.sh --dest <dir>    # install into <dir>/hoi4-modding (manual)
+#   ./install.sh --dest <dir>    # install into <dir>/<skill> for each skill (manual)
 #   ./install.sh --home <dir>    # override HOME (for tests / portable use)
 #   ./install.sh --list          # show known agents and install state
 #   ./install.sh --dry-run       # show what would happen, touch nothing
@@ -18,8 +19,21 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SKILL_SRC="skills/hoi4-modding"
-SKILL_NAME="hoi4-modding"
+# Every directory under skills/ is one skill in the bundle; adding a
+# skill there is enough — the installers pick it up automatically.
+SKILL_NAMES=()
+SKILL_SRCS=()
+for _skill_dir in skills/*/; do
+  [[ -d "$_skill_dir" ]] || continue
+  _skill_name="${_skill_dir%/}"
+  _skill_name="${_skill_name##*/}"
+  SKILL_NAMES+=("$_skill_name")
+  SKILL_SRCS+=("${_skill_dir%/}")
+done
+if [[ "${#SKILL_NAMES[@]}" -eq 0 ]]; then
+  echo "error: no skill directories found under skills/" >&2
+  exit 2
+fi
 
 # agent name -> skills dir (relative to HOME)
 # NOTE (researched 2026-10-31):
@@ -70,9 +84,11 @@ is_owned_by_installer() {
   [[ -f "$1/$MANIFEST_NAME" ]]
 }
 
-install_to() {
-  local target_dir="$1"
-  local target="$target_dir/$SKILL_NAME"
+install_one() {
+  local skill_src="$1"
+  local skill_name="$2"
+  local target_dir="$3"
+  local target="$target_dir/$skill_name"
   if [[ -d "$target" ]] && ! is_owned_by_installer "$target"; then
     if [[ "$FORCE" == "1" ]]; then
       echo "force: replacing foreign dir $target"
@@ -97,46 +113,59 @@ install_to() {
     rm -rf "$target"
   fi
   mkdir -p "$target_dir"
-  cp -R "$SKILL_SRC" "$target"
+  cp -R "$skill_src" "$target"
   printf '{"tool": "hoi4-dev-skills installer", "installed_at": "%s"}\n' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$target/$MANIFEST_NAME"
   echo "installed: $target"
 }
 
+install_to() {
+  local target_dir="$1"
+  local i
+  for i in "${!SKILL_NAMES[@]}"; do
+    install_one "${SKILL_SRCS[$i]}" "${SKILL_NAMES[$i]}" "$target_dir"
+  done
+}
+
 list_agents() {
   local base="${1:-${HOME:?}}"
+  local i
   for entry in "${AGENTS[@]}"; do
     name="${entry%%:*}"; dir="${entry#*:}"
-    state="not installed"
-    [[ -d "$base/$dir/$SKILL_NAME" ]] && state="installed"
-    printf '%-10s %-30s %s
-' "$name" "$base/$dir" "$state"
+    for i in "${!SKILL_NAMES[@]}"; do
+      state="not installed"
+      [[ -d "$base/$dir/${SKILL_NAMES[$i]}" ]] && state="installed"
+      printf '%-10s %-30s %s\n' "$name" "$base/$dir/${SKILL_NAMES[$i]}" "$state"
+    done
   done
 }
 
 uninstall_all() {
   local base="${1:?}"
   local removed=0
+  local i
   for entry in "${AGENTS[@]}"; do
     name="${entry%%:*}"
     dir="${entry#*:}"
     if [[ -n "$WANT_AGENT" && "$name" != "$WANT_AGENT" ]]; then
       continue   # scope uninstall to the requested agent only
     fi
-    local target="$base/$dir/$SKILL_NAME"
-    if [[ -d "$target" ]]; then
-      if is_owned_by_installer "$target"; then
-        rm -rf "$target"
-        echo "removed: $target"
-        removed=1
-      elif [[ "$FORCE" == "1" ]]; then
-        rm -rf "$target"
-        echo "force-removed foreign dir: $target"
-        removed=1
-      else
-        echo "skip: $target is not installer-managed (use --force to remove)"
+    for i in "${!SKILL_NAMES[@]}"; do
+      local target="$base/$dir/${SKILL_NAMES[$i]}"
+      if [[ -d "$target" ]]; then
+        if is_owned_by_installer "$target"; then
+          rm -rf "$target"
+          echo "removed: $target"
+          removed=1
+        elif [[ "$FORCE" == "1" ]]; then
+          rm -rf "$target"
+          echo "force-removed foreign dir: $target"
+          removed=1
+        else
+          echo "skip: $target is not installer-managed (use --force to remove)"
+        fi
       fi
-    fi
+    done
   done
   [[ "$removed" -eq 1 ]] || echo "nothing to uninstall under $base"
 }

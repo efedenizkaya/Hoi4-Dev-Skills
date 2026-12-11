@@ -1,11 +1,16 @@
 # Agent instructions for this repository
 
 This repo contains an [Agent Skills](https://agentskills.io)-compliant
-skill for Hearts of Iron IV modding plus the verification tools it uses.
+bundle of skills for Hearts of Iron IV modding plus the verification
+tools it uses. Every directory under `skills/` is one skill; the
+installers install all of them.
 
-- Skill entry point: `skills/hoi4-modding/SKILL.md` — read it before any
-  HOI4 modding task; it routes to references and defines the verification
-  loop.
+- Skill entry points: `skills/hoi4-modding/SKILL.md` (domain expert —
+  read it before any HOI4 modding task; it routes to references and
+  defines the verification loop), `skills/hoi4-ideation/SKILL.md`
+  (finding/sharpening mod ideas), `skills/hoi4-planning/SKILL.md`
+  (chosen concept → milestone plan). The process skills point into
+  `hoi4-modding`'s references/tools instead of duplicating them.
 - Tools (run from this repo root): `python tools/validate.py <mod_dir>`,
   `python tools/extract.py`, `python tools/error_triage.py …`,
   `python tools/find.py …`, `python tools/new_mod.py …`. The same
