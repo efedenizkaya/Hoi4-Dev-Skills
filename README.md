@@ -3,7 +3,7 @@
 [![CI](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml/badge.svg)](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Status: usable.** Skill + tools verified against HOI4 **1.20.0.0**.
+> **Status: usable.** Skill + tools verified against HOI4 **1.20.1.0**.
 > See the [changelog](CHANGELOG.md).
 
 Verified, game-derived Agent Skill and tooling for AI-assisted

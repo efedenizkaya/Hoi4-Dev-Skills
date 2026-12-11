@@ -20,8 +20,8 @@ compatibility: >
   works from embedded knowledge but marks exhaustive lists as potentially
   stale.
 metadata:
-  game-version-verified: "1.20.0.0"
-  verified-on: "2026-11-21"
+  game-version-verified: "1.20.1.0"
+  verified-on: "2026-12-11"
 ---
 
 # HOI4 Modding Skill
@@ -32,7 +32,7 @@ mods. Grounded in the game's own machine-generated documentation
 through the game's own error log — not through memory, not through wiki
 scrapes.
 
-> **Verified against HOI4 1.20.0.0 on 2026-11-21** (1.19.4.1 + 1.19.5.0 data retained under extracted/ for version_diff comparisons).
+> **Verified against HOI4 1.20.1.0 on 2026-12-11** (1.19.4.1 + 1.19.5.0 + 1.20.0.0 + 1.20.1.0 data retained under extracted/ for version_diff comparisons).
 > The game changes every patch; this stamp goes stale by design. Re-derive
 > current data instead of trusting it:
 >

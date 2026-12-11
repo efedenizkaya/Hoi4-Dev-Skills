@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.4.0 — HOI4 1.20.1.0 re-verification
+
+`python tools/stale_check.py` caught the drift (the tool working as
+designed): the skill was verified against 1.20.0.0, the install is
+1.20.1.0. Recovery run per `references/version-migration.md`.
+
+- **Extracted `extracted/1.20.1.0`** from the real install (game version
+  from `launcher-settings.json`); counts-only summary committed as
+  `docs/data-summaries/1.20.1.0.json` (554 effects, 601 triggers,
+  1132 modifiers across 19 scopes).
+- **`version_diff 1.20.0.0 -> 1.20.1.0` reports +0/-0**: no added or
+  removed effects, triggers or modifiers, no changed scopes/targets/
+  descriptions.
+- **Census re-verified on the real install** (unchanged): 94
+  `common/` entries, 298 `units/` files, 37 `peace_conference/`
+  files, 17 `special_projects/` files; every per-entry file count in
+  `common-directory-index.md` still matches.
+- **Version stamps updated**: SKILL.md frontmatter
+  (`game-version-verified: 1.20.1.0`, `verified-on: 2026-12-11`) plus
+  its header stamp; README status line; metadata.json
+  `gameVersion`; docs/coverage.md re-census stamp; common-directory-index.md
+  stamp. The ten claims-register rows tagged 1.20.0.0 / dated
+  2026-11-21 now cite 1.20.1.0 and are checked 2026-12-11 (their
+  cited game files/docs re-checked: bookmarks, difficulty settings,
+  scripted map modes, ace/operation name pools, script constants,
+  script enums).
+- Register 202 claims; 31 references (unchanged).
+- **Repo version bumped to 1.4.0** (metadata.json + pyproject.toml,
+  kept in sync by the version-consistency test).
+- **Nothing functional changed** between 1.20.0.0 and 1.20.1.0: no
+  effect, trigger or modifier added, removed or modified, and no
+  `common/` entry, file or count changed.
+- Gates at release: pytest 193 passed, 1 skipped; evals 3/3; ruff
+  clean; skills-ref frontmatter valid; stale_check in sync (skill
+  1.20.1.0, install 1.20.1.0). Installer smokes (bash + PowerShell)
+  not run here (bash/pwsh unavailable on this machine).
+
 ## 1.3.1 — Competitive landscape pass: directory index + script constants
 
 From a competitive landscape review of seven HOI4 agent-modding

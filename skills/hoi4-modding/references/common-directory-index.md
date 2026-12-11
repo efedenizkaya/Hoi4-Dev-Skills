@@ -2,7 +2,7 @@
 
 Navigational map of every entry in the game's `common/` folder — what it
 holds and where this skill covers it. File counts measured on a real
-**1.20.0.0** install (2026-11-21); expect drift per patch (re-derive with
+**1.20.1.0** install (2026-12-11); expect drift per patch (re-derive with
 `scripts/stale_check.py`). Purposes here are one-line orientation only —
 behavioral claims live in the linked references and the claims register.
 
