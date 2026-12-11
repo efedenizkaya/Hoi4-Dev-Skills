@@ -9,7 +9,7 @@ Per-system reference for HOI4 `common/` folders that affect AI behaviour and wor
 
 **File count:** 1 `.txt` file
 
-**What it is for:** Defines *strategic regions* and *continents* used by the AI for navigation, invasion planning, and theatre assignment. Each region maps province IDs to named areas.
+**What it is for:** Defines *strategic regions* and *continents* used by the AI for navigation, invasion planning, and theatre assignment. CLAIM(ai-areas-strategic-regions) Each region maps province IDs to named areas.
 
 **Minimal working syntax:**
 ```txt
@@ -36,7 +36,7 @@ scandinavia = {
 
 **Scope/loading notes:** Loaded once at game start from `common/ai_areas/default.txt`. One file only; no subfolder support.
 
-**Traps modders hit:** Adding a new region works, but province IDs must match the current map. Renaming an existing region may break AI navigation scripts that reference the name. Do not remove existing province assignments without also updating all AI scripts that depend on them.
+**Traps modders hit:** Adding a new region works, but province IDs must match the current map. Renaming an existing region may break AI navigation scripts that reference the name. CLAIM(ai-areas-regions-ids) Do not remove existing province assignments without also updating all AI scripts that depend on them.
 
 ---
 
@@ -74,7 +74,7 @@ GER_light_tanks = {
 
 **Scope/loading notes:** 22 country-specific files + 3 generic files (`generic_naval.txt`, `generic_planes.txt`, `generic_tank.txt`) loaded from `common/ai_equipment/`. Each country file is independent; the AI cycles through them by tag.
 
-**Traps modders hit:** `target_variant` module slots must match the equipment category. Adding a new country file does not automatically make the AI use it — the country tag must also be referenced in `available_for`. Module names are strict; a typo silently produces no design. `priority` modifiers stack — unexpected `factor = 0` can suppress all design activity.
+**Traps modders hit:** `target_variant` module slots must match the equipment category. CLAIM(ai-equipment-target-variant) Adding a new country file does not automatically make the AI use it — the country tag must also be referenced in `available_for`. Module names are strict; a typo silently produces no design. CLAIM(ai-equipment-allowed-modules) `priority` modifiers stack — unexpected `factor = 0` can suppress all design activity. CLAIM(ai-equipment-priority-stack)
 
 ---
 
@@ -105,7 +105,7 @@ western_europe = {
 
 **Scope/loading notes:** Single file `common/ai_faction_theaters/ai_faction_theaters.txt`. Theaters are global; any country can reference them via `original_tag` or country-scope triggers.
 
-**Traps modders hit:** `regions` lists province IDs — these are map-dependent and will break on map changes. The `cancel` trigger is checked every AI tick; a missing or buggy trigger leaves the theater stuck. `ai_will_do` modifiers use `original_tag` (faction leader) or country-scope; mixing scopes causes silent no-ops.
+**Traps modders hit:** `regions` lists province IDs — these are map-dependent and will break on map changes. CLAIM(ai-faction-theaters-region-ids) The `cancel` trigger is checked every AI tick; a missing or buggy trigger leaves the theater stuck. CLAIM(ai-faction-theaters-cancel-trigger) `ai_will_do` modifiers use `original_tag` (faction leader) or country-scope; mixing scopes causes silent no-ops.
 
 ---
 
@@ -135,7 +135,7 @@ convoy_protection = {
 
 **Scope/loading notes:** 8 country-specific goal files + 1 generic file in `common/ai_navy/goals/`. Fleet templates in `fleet/`, taskforce templates in `taskforce/`. All loaded at game start.
 
-**Traps modders hit:** `objective_type` must be one of the six listed types — misspelling causes the goal to be ignored. `min_priority` must be `<= max_priority`; inverted values produce no scoring. Goal importance (0-1) from objectives is multiplied into the goal's priority range; forgetting to set objective importance defaults to 0.5 but can be overridden per-objective.
+**Traps modders hit:** `objective_type` must be one of the six listed types — misspelling causes the goal to be ignored. CLAIM(ai-navy-objective-type) `min_priority` must be `<= max_priority`; inverted values produce no scoring. CLAIM(ai-navy-priority-inversion) Goal importance (0-1) from objectives is multiplied into the goal's priority range; forgetting to set objective importance defaults to 0.5 but can be overridden per-objective.
 
 ---
 
@@ -163,7 +163,7 @@ antagonize
 
 **Scope/loading notes:** Loaded from `common/ai_attitudes.txt`. Read by the AI attitude evaluator; each attitude key is a static identifier.
 
-**Traps modders hit:** Adding a new attitude key does nothing by itself — the attitude must be referenced by AI decision logic elsewhere. Removing an existing key can break vanilla AI behaviour. The `ROOT` scope in attitude effects refers to the country whose attitude is being set; `FROM` refers to the target.
+**Traps modders hit:** Adding a new attitude key does nothing by itself — the attitude must be referenced by AI decision logic elsewhere. CLAIM(ai-attitudes-new-key) Removing an existing key can break vanilla AI behaviour. The `ROOT` scope in attitude effects refers to the country whose attitude is being set; `FROM` refers to the target.
 
 ---
 
@@ -185,7 +185,7 @@ ai_balanced = {
 
 **Scope/loading notes:** Loaded from `common/ai_personalities.txt`. Personalities are referenced by `ai_personality` in country definition files (e.g., `common/countries/germany.txt`).
 
-**Traps modders hit:** No personalities beyond `ai_balanced` ship by default. Adding a new personality key requires corresponding AI code to read it; otherwise it is silently ignored. Personalities do not override `ai_attitudes` — they merely weight the existing attitude choices.
+**Traps modders hit:** No personalities beyond `ai_balanced` ship by default. Adding a new personality key requires corresponding AI code to read it; otherwise it is silently ignored. CLAIM(ai-personalities-only-one) Personalities do not override `ai_attitudes` — they merely weight the existing attitude choices.
 
 ---
 
@@ -215,7 +215,7 @@ modifiers = {
 
 **Scope/loading notes:** Loaded from `common/aces/00_aces.txt`. Modifiers are referenced by air combat code and by AI scoring scripts.
 
-**Traps modders hit:** `type` must match valid equipment tokens (`fighter`, `heavy_fighter`, `interceptor`, `strategic_bomber`, `cas`, `tactical_bomber`, `naval_bomber`). `chance` below 0 or above 1 defaults to 0. Modifier tags are not appended — reusing a tag in a MOD overwrites the vanilla entry, not appends to it.
+**Traps modders hit:** `type` must match valid equipment tokens (`fighter`, `heavy_fighter`, `interceptor`, `strategic_bomber`, `cas`, `tactical_bomber`, `naval_bomber`). `chance` below 0 or above 1 defaults to 0. CLAIM(aces-chance-out-of-range) Modifier tags are not appended — reusing a tag in a MOD overwrites the vanilla entry, not appends to it. CLAIM(aces-modifier-tag-overwrite)
 
 ---
 
@@ -247,7 +247,7 @@ terrain_modifiers = {
 
 **Scope/loading notes:** Single file `common/weather.txt` loaded at game start. Weather cycles dynamically per-province; the `settings` block configures the global RNG parameters.
 
-**Traps modders hit:** `terrain` values are *additive chances* (not percentages). Mud values modify terrain‑type chances after the base terrain is determined. `temperature` values are in °C; negative = cold, positive = hot. The `temperature` block under `settings` controls the RNG range, not direct province temperatures. Confusing the two is a common modder error.
+**Traps modders hit:** `terrain` values are *additive chances* (not percentages). Mud values modify terrain‑type chances after the base terrain is determined. CLAIM(weather-terrain-additive) `temperature` values are in °C; negative = cold, positive = hot. The `temperature` block under `settings` controls the RNG range, not direct province temperatures. Confusing the two is a common modder error. CLAIM(weather-temperature-celsius)
 
 ---
 
@@ -283,7 +283,7 @@ axis = {
 
 **Scope/loading notes:** Faction templates in `common/factions/templates/`. Rules in `common/factions/rules/`. Loaded at game start; faction creation is driven by AI strategy or player action.
 
-**Traps modders hit:** `manifest` must reference a valid `faction_goal_id` defined in `common/faction_goals/` (not in `common/factions/` directly). `available` and `visible` triggers use `ROOT` = faction leader scope. Joining rules that are too restrictive can prevent AI from forming factions entirely. `auto_complete = yes` on continuous goals progress based on ratio of completed/total collection size — mis‑specifying collections breaks progress.
+**Traps modders hit:** `manifest` must reference a valid `faction_goal_id` defined in `common/faction_goals/` (not in `common/factions/` directly). CLAIM(factions-manifest-reference) `available` and `visible` triggers use `ROOT` = faction leader scope. Joining rules that are too restrictive can prevent AI from forming factions entirely. CLAIM(factions-joining-rules-restrictive) `auto_complete = yes` on continuous goals progress based on ratio of completed/total collection size — mis‑specifying collections breaks progress.
 
 ---
 
@@ -308,7 +308,7 @@ resources = {
 
 **Scope/loading notes:** Single file `common/resources/00_resources.txt`. Referenced by equipment definitions, trade logic, and UI code. All 7 resources are always present; removing one causes crashes or missing-icons in the ledger.
 
-**Traps modders hit:** `convoys` values affect how many convoys a unit occupies in trade/transport. `cic` is the colour index used in the country ledger — changing it affects UI colours. `icon_frame` is a 1‑based index into the game's icon atlas; using a non‑existent frame produces a blank icon with no error.
+**Traps modders hit:** `convoys` values affect how many convoys a unit occupies in trade/transport. `cic` is the colour index used in the country ledger — changing it affects UI colours. `icon_frame` is a 1‑based index into the game's icon atlas; using a non‑existent frame produces a blank icon with no error. CLAIM(resources-icon-frame-blank)
 
 ---
 
@@ -333,6 +333,6 @@ stage_coup = {
 
 **Scope/loading notes:** Single file `common/timed_activities/00_stage_coup.txt`. The activity system runs periodic checks; if `equipment_need` is not met, the activity may be postponed or canceled.
 
-**Traps modders hit:** `equipment_need` is a *minimum requirement* — having exactly the stated amount may still trigger the activity if the check is `>=`. The activity only fires if the country is eligible (at war, has focus, etc.); the file alone does not guarantee the event. Currently only `stage_coup` exists; adding new activities requires corresponding Lua/C++ support.
+**Traps modders hit:** `equipment_need` is a *minimum requirement* — having exactly the stated amount may still trigger the activity if the check is `>=`. CLAIM(timed-activities-equipment-need) The activity only fires if the country is eligible (at war, has focus, etc.); the file alone does not guarantee the event. Currently only `stage_coup` exists; adding new activities requires corresponding Lua/C++ support.
 
 ---
