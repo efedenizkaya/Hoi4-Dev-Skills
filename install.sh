@@ -77,6 +77,23 @@ done
 
 MANIFEST_NAME=".hoi4-installer.json"
 
+reject_escaping_links() {
+  # No shipped skill needs a symlink: refuse any symlinked skill root or
+  # symlink inside the source tree before copying, so cp -R can never
+  # pull outside contents (e.g. credentials) into the installed skill.
+  local src="$1"
+  if [[ -L "$src" ]]; then
+    echo "error: refusing to install symlinked skill directory: $src" >&2
+    exit 2
+  fi
+  local found
+  found=$(find "$src" -type l -print -quit)
+  if [[ -n "$found" ]]; then
+    echo "error: refusing to install $src: contains symlink $found" >&2
+    exit 2
+  fi
+}
+
 is_owned_by_installer() {
   # Ownership = the manifest this installer writes is present in the
   # target skill dir. Foreign/same-named dirs without it are never
@@ -89,6 +106,7 @@ install_one() {
   local skill_name="$2"
   local target_dir="$3"
   local target="$target_dir/$skill_name"
+  reject_escaping_links "$skill_src"
   if [[ -d "$target" ]] && ! is_owned_by_installer "$target"; then
     if [[ "$FORCE" == "1" ]]; then
       echo "force: replacing foreign dir $target"

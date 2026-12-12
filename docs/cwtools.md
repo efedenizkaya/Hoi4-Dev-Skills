@@ -26,7 +26,7 @@ complements, not competitors:
 
 ```yaml
 # .github/workflows/cwtools.yml — optional deep-validation job
-- uses: cwtools/cwtools-action@v1.1
+- uses: cwtools/cwtools-action@a729d740ba1fbb71c799b65850730328a7bacb5c # v1.1.0
   with:
     game: hoi4
     modPath: ./path/to/mod

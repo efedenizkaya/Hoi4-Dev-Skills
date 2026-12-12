@@ -26,9 +26,21 @@ import sys
 from pathlib import Path
 
 try:
-    from .validate import _extract_block, _read, mask_comments_and_strings
+    from .validate import (
+        _brace_match,
+        _extract_block,
+        _read,
+        _scan_files,
+        mask_comments_and_strings,
+    )
 except ImportError:
-    from validate import _extract_block, _read, mask_comments_and_strings
+    from validate import (
+        _brace_match,
+        _extract_block,
+        _read,
+        _scan_files,
+        mask_comments_and_strings,
+    )
 
 BUILDING_KEYS = ("industrial_complex", "arms_factory", "dockyard")
 
@@ -37,8 +49,9 @@ def _latest_block(body: str, header_re: re.Pattern) -> str | None:
     """Content of the LAST matching `header = { ... }` block (later blocks
     override earlier ones in HOI4 history files)."""
     last = None
+    match = _brace_match(body)
     for m in header_re.finditer(body):
-        end = _extract_block(body, m.end() - 1)
+        end = _extract_block(body, m.end() - 1, match)
         last = body[m.end():end]
     return last
 
@@ -53,7 +66,7 @@ _CAPITAL_RE = re.compile(r"\bcapital\s*=\s*(\d+)")
 
 def _scan_states(root: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
-    for path in sorted(root.glob("history/states/*.txt")):
+    for path in _scan_files(root, "history/states/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         id_m = _ID_HEADER_RE.search(masked)
         if not id_m:
@@ -89,7 +102,7 @@ def _scan_states(root: Path) -> dict[str, dict]:
 
 def _scan_countries(root: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
-    for path in sorted(root.glob("history/countries/*.txt")):
+    for path in _scan_files(root, "history/countries/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         tag_m = re.match(r"([A-Z][A-Z0-9]{2})", path.name)
         if not tag_m:
@@ -155,7 +168,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {args.mod} has no history/ folder", file=sys.stderr)
         return 2
 
-    report = build_report(args.mod)
+    try:
+        report = build_report(args.mod)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.out:
         if args.out.suffix == ".json":
             args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")

@@ -80,6 +80,24 @@ def test_stale_verified_reads_skill(srv):
     assert srv._stale_verified() == stamp
 
 
+def test_to_json_caps_oversize_results(srv):
+    huge = srv._to_json(["x" * 1000] * 6000)
+    assert len(huge) < 10000
+    data = json.loads(huge)
+    assert data["truncated"] is True
+    assert "too large" in data["error"]
+
+
+def test_validate_tool_returns_bounded_error_on_oversize(srv, tmp_path,
+                                                         monkeypatch):
+    monkeypatch.setattr(srv.validate_impl, "MAX_FILE_BYTES", 1024)
+    (tmp_path / "events").mkdir()
+    (tmp_path / "events" / "big.txt").write_text("x" * 5000, encoding="utf-8")
+    data = json.loads(srv.validate_mod(str(tmp_path)))
+    assert isinstance(data, dict)
+    assert "too large" in data["error"]
+
+
 def test_server_registers_tools(srv):
     import asyncio
 

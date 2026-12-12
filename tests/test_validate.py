@@ -329,3 +329,74 @@ def test_exit_code_error(capsys):
     captured = capsys.readouterr()
     assert rc == 1
     assert "unbalanced-braces" in captured.out
+
+
+def test_oversize_file_is_bounded_error(tmp_path, monkeypatch, capsys):
+    """A file past the per-file cap fails with a bounded ValueError /
+    CLI exit 2, not an unbounded whole-file read."""
+    import pytest
+
+    from tools import validate as validate_wrapper
+    from tools.validate import main, validate_mod
+
+    monkeypatch.setattr(
+        validate_wrapper._impl_module, "MAX_FILE_BYTES", 1024)
+    (tmp_path / "events").mkdir()
+    (tmp_path / "events" / "big.txt").write_text("x" * 5000, encoding="utf-8")
+    with pytest.raises(ValueError, match="too large"):
+        validate_mod(tmp_path)
+    rc = main([str(tmp_path), "--no-game"])
+    assert rc == 2
+    assert "too large" in capsys.readouterr().err
+
+
+def test_symlinked_file_escaping_mod_is_skipped(tmp_path):
+    """Symlinks resolving outside the mod root are never read."""
+    import os
+
+    import pytest
+
+    outside = tmp_path.parent / f"outside_{tmp_path.name}.txt"
+    outside.write_text("country_event = {\n", encoding="utf-8")  # unbalanced
+    try:
+        (tmp_path / "events").mkdir()
+        try:
+            os.symlink(outside, tmp_path / "events" / "evil.txt")
+        except OSError:
+            pytest.skip("symlink creation not permitted")
+        findings = validate_mod(tmp_path)
+        assert not [f for f in findings if f.file.endswith("evil.txt")]
+    finally:
+        outside.unlink(missing_ok=True)
+
+
+def test_text_output_sanitizes_control_characters(tmp_path, capsys):
+    """Control bytes in mod strings cannot forge lines or drive
+    terminal escapes in default text mode."""
+    from tools.validate import main
+
+    (tmp_path / "descriptor.mod").write_text(
+        'replace_path="esc\x1b[31mFORGED\nsecond line"\n', encoding="utf-8")
+    rc = main([str(tmp_path), "--no-game"])
+    out = capsys.readouterr().out
+    assert rc == 0  # warning only
+    assert "replace-path-used" in out
+    assert "FORGED" in out
+    assert "\x1b" not in out
+    assert out.count("replace-path-used") == 1
+
+
+def test_brace_match_agrees_with_extract_block():
+    """The shared one-pass brace index must match the per-block scanner,
+    including unclosed blocks (match falls back to EOF)."""
+    from tools.validate import _brace_match, _extract_block
+
+    text = "a = { b = { c = 1 } d = { e = 2 } } f = { unclosed"
+    match = _brace_match(text)
+    for open_brace, close in match.items():
+        assert text[open_brace] == "{" and text[close] == "}"
+        assert _extract_block(text, open_brace) == close
+        assert _extract_block(text, open_brace, match) == close
+    unclosed = text.rindex("{")
+    assert unclosed not in match
+    assert _extract_block(text, unclosed, match) == len(text)

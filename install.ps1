@@ -39,6 +39,32 @@ $agents = @{
 
 $MANIFEST_NAME = ".hoi4-installer.json"
 
+function Assert-NoReparsePoint {
+    param([string]$Src)
+    # No shipped skill needs a symlink/junction: refuse a reparse-point
+    # skill root or any reparse point inside the source tree before
+    # copying, so Copy-Item can never pull outside contents into the
+    # installed skill. Walk manually without descending into links.
+    $reparse = [System.IO.FileAttributes]::ReparsePoint
+    $rootItem = Get-Item -Force $Src
+    if ($rootItem.Attributes -band $reparse) {
+        throw "refusing to install symlinked skill directory: $Src"
+    }
+    $stack = New-Object System.Collections.Generic.Stack[string]
+    $stack.Push($Src)
+    while ($stack.Count -gt 0) {
+        $cur = $stack.Pop()
+        foreach ($entry in [System.IO.Directory]::GetFileSystemEntries($cur)) {
+            if ([System.IO.File]::GetAttributes($entry) -band $reparse) {
+                throw "refusing to install ${Src}: contains reparse point $entry"
+            }
+            if ([System.IO.Directory]::Exists($entry)) {
+                $stack.Push($entry)
+            }
+        }
+    }
+}
+
 function Test-InstallerOwned {
     param([string]$Target)
     Test-Path (Join-Path $Target $MANIFEST_NAME)
@@ -48,6 +74,7 @@ function Install-One {
     param([string]$TargetDir, [System.IO.DirectoryInfo]$SkillDir)
     $skillName = $SkillDir.Name
     $skillSrc = $SkillDir.FullName
+    Assert-NoReparsePoint $skillSrc
     $target = Join-Path $TargetDir $skillName
     if ((Test-Path $target) -and -not (Test-InstallerOwned $target)) {
         if ($Force) {

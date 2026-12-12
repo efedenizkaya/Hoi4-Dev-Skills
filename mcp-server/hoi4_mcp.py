@@ -5,7 +5,7 @@ Every tool is a thin wrapper over the tested CLI implementations in
 inspect mods, indexes and logs — it never writes to mods, never launches
 the game and never touches the network beyond this stdio connection.
 
-Requires the optional dependency:  pip install "mcp>=2"
+Requires the optional dependency:  pip install "mcp>=2,<3"
 
 Run standalone:  python mcp-server/hoi4_mcp.py
 Point an MCP client at this file (see docs/MCP.md).
@@ -13,6 +13,7 @@ Point an MCP client at this file (see docs/MCP.md).
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -44,11 +45,37 @@ mcp = MCPServer(
 )
 
 
+MAX_OUTPUT_CHARS = 4 * 1024 * 1024
+
+
 def _to_json(obj) -> str:
-    return json.dumps(obj, indent=1, ensure_ascii=False, default=str)
+    text = json.dumps(obj, indent=1, ensure_ascii=False, default=str)
+    if len(text) > MAX_OUTPUT_CHARS:
+        return json.dumps({
+            "error": f"result too large ({len(text)} chars > "
+                     f"{MAX_OUTPUT_CHARS} cap); narrow the query",
+            "truncated": True,
+        })
+    return text
+
+
+def _bounded(fn):
+    """Untrusted-tree tools fail with a bounded JSON error instead of
+    propagating size-cap exceptions (oversize files/logs) as transport
+    errors. Underlying readers enforce the per-file caps."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except (OSError, ValueError) as exc:
+            return _to_json({"error": str(exc)})
+
+    return wrapper
 
 
 @mcp.tool()
+@_bounded
 def validate_mod(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
     """Static-lint a mod: brace/quote balance, duplicate event and focus
     ids, missing localisation keys, unknown effects/ideas/sprites/hooks,
@@ -66,6 +93,7 @@ def validate_mod(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
 
 
 @mcp.tool()
+@_bounded
 def doctor(mod_dir: str) -> str:
     """One-shot mod health report: validator + duplicate identifier audit
     + vanilla override inventory + localisation coverage, with a 0-100
@@ -75,6 +103,7 @@ def doctor(mod_dir: str) -> str:
 
 
 @mcp.tool()
+@_bounded
 def find_identifier(pattern: str, mod_dir: str, game_dir: str = "") -> str:
     """Where is an event/focus/idea/decision/character id defined?
     Substring match over the mod (and vanilla when game_dir is given)."""
@@ -84,6 +113,7 @@ def find_identifier(pattern: str, mod_dir: str, game_dir: str = "") -> str:
 
 
 @mcp.tool()
+@_bounded
 def event_chain_map(mod_dir: str) -> str:
     """Event firing graph: which events fire which, plus every dangling
     target (fired event with no definition)."""
@@ -91,6 +121,7 @@ def event_chain_map(mod_dir: str) -> str:
 
 
 @mcp.tool()
+@_bounded
 def loc_coverage(mod_dir: str) -> str:
     """Localisation coverage per language: keys present in english but
     missing from other language folders (the game falls back silently)."""
@@ -98,6 +129,7 @@ def loc_coverage(mod_dir: str) -> str:
 
 
 @mcp.tool()
+@_bounded
 def vanilla_overrides(mod_dir: str, game_dir: str) -> str:
     """Which mod files exactly shadow vanilla files — every one is a
     future patch-break that must be refreshed."""
@@ -105,6 +137,7 @@ def vanilla_overrides(mod_dir: str, game_dir: str) -> str:
 
 
 @mcp.tool()
+@_bounded
 def triage_error_log(log_path: str, baseline_path: str = "") -> str:
     """Classify a game error.log; with a baseline, report per-class deltas
     (negative = fixed, positive = introduced)."""
@@ -125,15 +158,19 @@ def triage_error_log(log_path: str, baseline_path: str = "") -> str:
 
 
 @mcp.tool()
+@_bounded
 def staleness_check() -> str:
     """Is the skill's verified game version still the installed one?
     Returns the installed and verified versions (run the version_diff
     CLI yourself when they differ — this tool stays read-only)."""
     game_dir = find_game_dir()
-    if game_dir is None or not (game_dir / "launcher-settings.json").is_file():
+    settings = game_dir / "launcher-settings.json" if game_dir else None
+    if settings is None or not settings.is_file():
         return _to_json({"error": "no HOI4 install located"})
+    if settings.stat().st_size > 1024 * 1024:
+        raise ValueError(f"launcher-settings.json too large: {settings}")
     installed = json.loads(
-        (game_dir / "launcher-settings.json").read_text(encoding="utf-8-sig")
+        settings.read_text(encoding="utf-8-sig")
     ).get("rawVersion", "?")
     verified = _stale_verified()
     return _to_json({

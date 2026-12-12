@@ -53,9 +53,13 @@ Platform notes (researched 2026-10-31):
 
 ## Option B: install into one project
 
-Copy (or link) the skill into the project so teammates get it via git:
+Copy (or link) the skill into the project so teammates get it via git.
+First refuse symlink escapes — no shipped skill needs a symlink, and
+`cp -R` must never dereference one into committed file contents:
 
 ```bash
+test -z "$(find /path/to/Hoi4-Dev-Skills/skills/hoi4-modding -type l -print -quit)" \
+  || { echo "error: symlink found in source skill tree — refusing to copy" >&2; exit 1; }
 mkdir -p .agents/skills
 cp -R /path/to/Hoi4-Dev-Skills/skills/hoi4-modding .agents/skills/
 ```
@@ -100,5 +104,5 @@ exclusive focuses?"* — it should cite the reference and the claims
 register, not answer purely from memory. Or run the repo test suite:
 
 ```bash
-pip install pytest && python -m pytest
+pip install -r requirements-dev.txt && python -m pytest
 ```

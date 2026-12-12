@@ -79,3 +79,34 @@ def test_cli_runs_on_fixture(capsys):
     assert "invalid-tech" in out
     assert "+1" in out
     assert "loc-error" in out and "-1" in out
+
+
+def test_cli_output_strips_control_characters(tmp_path, capsys):
+    """ANSI/control bytes in log messages never reach the terminal."""
+    log = tmp_path / "crafted.log"
+    log.write_text(
+        "[10:00:00][x.cpp:1]: set_technology: Invalid tech \x1b[31mRED\x07\n",
+        encoding="utf-8")
+    rc = main([str(log)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "invalid-tech" in out
+    assert "\x1b" not in out
+    assert "\x07" not in out
+
+
+def test_oversize_log_is_bounded_error(tmp_path, monkeypatch, capsys):
+    import pytest
+
+    from tools import error_triage as triage_wrapper
+    from tools.error_triage import parse_log
+
+    monkeypatch.setattr(triage_wrapper._impl_module, "MAX_LOG_BYTES", 16)
+    log = tmp_path / "big.log"
+    log.write_text("[10:00:00][x.cpp:1]: invalid database object x\n",
+                   encoding="utf-8")
+    with pytest.raises(ValueError, match="too large"):
+        parse_log(log)
+    rc = main([str(log)])
+    assert rc == 2
+    assert "too large" in capsys.readouterr().err

@@ -33,12 +33,14 @@ try:
     from .extract import find_game_dir
     from .find import index_mod
     from .loc_report import _LOC_KEY_RE as _KEY_RE
-    from .override_audit import _vanilla_files
+    from .override_audit import _files_under, _vanilla_files
+    from .validate import _read_bytes_capped, _scan_files
 except ImportError:
     from extract import find_game_dir
     from find import index_mod
     from loc_report import _LOC_KEY_RE as _KEY_RE
-    from override_audit import _vanilla_files
+    from override_audit import _files_under, _vanilla_files
+    from validate import _read_bytes_capped, _scan_files
 
 
 def _loc_keys(mod_dir: Path) -> dict[str, list[str]]:
@@ -46,8 +48,8 @@ def _loc_keys(mod_dir: Path) -> dict[str, list[str]]:
     loc = mod_dir / "localisation"
     if not loc.is_dir():
         return out
-    for path in sorted(loc.glob("**/*.yml")):
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    for path in _scan_files(loc, "**/*.yml"):
+        text = _read_bytes_capped(path).decode("utf-8-sig", errors="replace")
         rel = str(path.relative_to(mod_dir))
         for m in _KEY_RE.finditer(text):
             out.setdefault(m.group(1), []).append(f"{rel}")
@@ -73,10 +75,14 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
     game_dir = args.game_dir or find_game_dir()
-    vanilla = _vanilla_files(game_dir) if game_dir else set()
+    try:
+        vanilla = _vanilla_files(game_dir) if game_dir else set()
 
-    # per-mod identifier indexes (exclude vanilla: cross-MOD collisions only)
-    indexes = {str(d): index_mod(d) for d in args.mod}
+        # per-mod identifier indexes (exclude vanilla: cross-MOD collisions only)
+        indexes = {str(d): index_mod(d) for d in args.mod}
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     all_ids: dict[tuple[str, str], list[str]] = {}
     for mod_str, index in indexes.items():
         for kind, ids in index.items():
@@ -101,14 +107,15 @@ def main(argv: list[str] | None = None) -> int:
     # playset fight (load order decides); a single shadow is normal
     # full-file replacement and only informational
     shadow_map: dict[str, set[str]] = {}
-    for d in args.mod:
-        for path in d.glob("**/*"):
-            if not path.is_file() or path.suffix not in (
-                    ".txt", ".yml", ".yaml", ".gfx", ".gui"):
-                continue
-            rel = path.relative_to(d).as_posix()
-            if rel in vanilla:
-                shadow_map.setdefault(rel, set()).add(str(d))
+    try:
+        for d in args.mod:
+            for path in _files_under(d):
+                rel = path.relative_to(d).as_posix()
+                if rel in vanilla:
+                    shadow_map.setdefault(rel, set()).add(str(d))
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     vanilla_shadows = [
         {"file": rel, "mods": sorted(mods)}
         for rel, mods in sorted(shadow_map.items())
@@ -117,9 +124,13 @@ def main(argv: list[str] | None = None) -> int:
 
     # loc key collisions
     key_map: dict[str, set[str]] = {}
-    for d in args.mod:
-        for key, spots in _loc_keys(d).items():
-            key_map.setdefault(key, set()).add(str(d))
+    try:
+        for d in args.mod:
+            for key, spots in _loc_keys(d).items():
+                key_map.setdefault(key, set()).add(str(d))
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     loc_collisions = [
         {"key": key, "mods": sorted(mods)}
         for key, mods in sorted(key_map.items())

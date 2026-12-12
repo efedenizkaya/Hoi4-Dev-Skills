@@ -29,3 +29,18 @@ def test_cli_json(capsys):
     assert data["events_defined"] == 4
     assert len(data["edges"]) == 3
     assert rc == 0
+
+
+def test_build_graph_uses_incremental_depth(monkeypatch):
+    """Depth between headers is tracked incrementally; the per-header
+    prefix rescan (_brace_depth_at) must not be used at all."""
+    import tools.chain_map as chain_wrapper
+
+    def _boom(*args, **kwargs):
+        raise AssertionError("quadratic prefix rescan used")
+
+    monkeypatch.setattr(
+        chain_wrapper._impl_module, "_brace_depth_at", _boom, raising=False)
+    graph = build_graph(MOD)
+    assert graph["events_defined"] == 4
+    assert len(graph["edges"]) == 3

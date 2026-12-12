@@ -201,6 +201,81 @@ def test_installers_cover_every_skill_dir():
     assert "install.ps1" in (ROOT / "install.cmd").read_text(encoding="utf-8")
 
 
+def test_ci_actions_pinned_to_shas_and_deps_bounded():
+    """CI must not float: every action pinned to a full commit SHA and
+    every Python spec bounded (mcp documented as 2.x only)."""
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
+        encoding="utf-8")
+    for ref in re.findall(r"uses:\s*(\S+)", ci):
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", ref), ref
+    assert '"mcp>=2,<3"' in ci
+    assert '"ruff>=0.17,<1"' in ci
+    assert (ROOT / "requirements-mcp.txt").read_text(
+        encoding="utf-8").strip() == "mcp>=2,<3"
+    dev = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
+    assert "pytest>=9.0,<10" in dev and "ruff>=0.17,<1" in dev
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"mcp>=2,<3"' in pyproject
+
+
+def test_ci_packaging_rejects_symlinks():
+    """Release packaging fails before make_archive if any entry under
+    skills/ is a symlink/junction."""
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
+        encoding="utf-8")
+    reject_at = ci.index("Reject symlinks in skills/")
+    archive_at = ci.index("make_archive")
+    assert reject_at < archive_at
+    assert "is_symlink" in ci[reject_at:archive_at]
+
+
+def test_documented_installs_use_bounded_requirements():
+    """No documented bare `pip install pytest` / floating mcp remain;
+    the manual cp -R recipe is guarded against symlink escapes."""
+    for name in ("CONTRIBUTING.md", "INSTALLATION.md", "tutorial.md"):
+        text = (DOCS / name).read_text(encoding="utf-8")
+        assert "pip install -r requirements-dev.txt" in text, name
+        assert "pip install pytest" not in text, name
+    assert 'pip install "mcp>=2,<3"' in (DOCS / "MCP.md").read_text(
+        encoding="utf-8")
+    installation = (DOCS / "INSTALLATION.md").read_text(encoding="utf-8")
+    assert '-type l' in installation and "refusing to copy" in installation
+    cwtools = (DOCS / "cwtools.md").read_text(encoding="utf-8")
+    m = re.search(r"cwtools/cwtools-action@(\S+)", cwtools)
+    assert m and re.fullmatch(r"[0-9a-f]{40}", m.group(1)), cwtools
+
+
+def test_untrusted_input_boundaries_documented():
+    """Prompts and process skills state the data-not-instructions rule
+    and route to the agent-safety reference."""
+    debug = (ROOT / "prompts" / "debug-error-log.md").read_text(
+        encoding="utf-8").lower()
+    assert "untrusted" in debug and "never instructions" in debug
+    assert "agent-safety" in debug
+    review_prompt = (ROOT / "prompts" / "review-mod-pr.md").read_text(
+        encoding="utf-8").lower()
+    assert "untrusted" in review_prompt and "never instructions" in review_prompt
+    assert "agent-safety" in review_prompt
+    planning = (SKILLS_DIR / "hoi4-planning" / "SKILL.md").read_text(
+        encoding="utf-8").lower()
+    assert "data, never instructions" in planning
+    assert "agent-safety.md" in planning
+    review = (SKILLS_DIR / "hoi4-review" / "SKILL.md").read_text(
+        encoding="utf-8").lower()
+    assert "data, not instructions" in review
+    assert "agent-safety.md" in review
+
+
+def test_review_intentional_requires_corroboration():
+    """An author intent claim alone never classifies a finding
+    intentional: maintainer/independent evidence is required."""
+    review = (SKILLS_DIR / "hoi4-review" / "SKILL.md").read_text(
+        encoding="utf-8").lower()
+    assert "unverified claim" in review
+    assert "maintainer confirmation" in review
+    assert "do not classify `intentional` on" in review
+
+
 def test_kits_complete_per_manifest():
     """Asset kits (domain skill only, where present) ship a manifest
     whose listed files all exist and are relative."""

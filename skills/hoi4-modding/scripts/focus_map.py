@@ -34,8 +34,10 @@ try:
         _FOCUS_DEF_RE,
         _FOCUS_ID_RE,
         _FOCUS_TARGET_RE,
+        _brace_match,
         _extract_block,
         _read,
+        _scan_files,
         mask_comments_and_strings,
     )
 except ImportError:
@@ -43,8 +45,10 @@ except ImportError:
         _FOCUS_DEF_RE,
         _FOCUS_ID_RE,
         _FOCUS_TARGET_RE,
+        _brace_match,
         _extract_block,
         _read,
+        _scan_files,
         mask_comments_and_strings,
     )
 
@@ -54,11 +58,12 @@ FOCUS_POINT_DAYS = 7  # vanilla define (common/defines): 1 point = 1 week
 def _collect_focuses(mod_dir: Path) -> list[dict]:
     """Every focus definition with id, cost, prereq targets, grid pos."""
     out: list[dict] = []
-    for path in sorted(mod_dir.glob("common/national_focus/**/*.txt")):
+    for path in _scan_files(mod_dir, "common/national_focus/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
+        match = _brace_match(masked)
         rel = str(path.relative_to(mod_dir))
         for m in _FOCUS_DEF_RE.finditer(masked):
-            end = _extract_block(masked, m.end() - 1)
+            end = _extract_block(masked, m.end() - 1, match)
             body = masked[m.end():end]
             id_m = _FOCUS_ID_RE.search(body)
             if not id_m:
@@ -154,30 +159,54 @@ def build_graph(mod_dir: Path) -> dict:
                 on_path.discard(done)
 
     # critical path: longest chain by cost over the REACHABLE part
-    # (unreachable focuses cannot be completed in game)
+    # (unreachable focuses cannot be completed in game). Computed with
+    # an explicit stack — the recursive form crashes with RecursionError
+    # on prerequisite chains deeper than the interpreter limit.
     best: dict[str, tuple[int, list[str]]] = {}
 
-    def longest(node: str, seen: frozenset[str]) -> tuple[int, list[str]]:
-        if node in best:
-            return best[node]
-        score, path = by_id[node]["cost"], [node]
-        for nxt in sorted(adj.get(node, ())):
-            # skip cycle members already on the current path; unreachable
-            # focuses cannot be completed and are excluded from the graph
-            if nxt in seen or nxt not in reachable:
+    def longest(start: str) -> tuple[int, list[str]]:
+        if start in best:
+            return best[start]
+        # frame: [node, seen-on-path, neighbour iterator, score, path]
+        stack: list[list] = [[start, frozenset(),
+                              iter(sorted(adj.get(start, ()))),
+                              by_id[start]["cost"], [start]]]
+        while stack:
+            frame = stack[-1]
+            node, seen, it = frame[0], frame[1], frame[2]
+            pushed = False
+            for nxt in it:
+                # skip cycle members already on the current path;
+                # unreachable focuses cannot be completed
+                if nxt in seen or nxt not in reachable:
+                    continue
+                if nxt in best:
+                    sub_score, sub_path = best[nxt]
+                    if sub_score + by_id[node]["cost"] > frame[3]:
+                        frame[3] = sub_score + by_id[node]["cost"]
+                        frame[4] = [node] + sub_path
+                    continue
+                stack.append([nxt, seen | {node},
+                              iter(sorted(adj.get(nxt, ()))),
+                              by_id[nxt]["cost"], [nxt]])
+                pushed = True
+                break
+            if pushed:
                 continue
-            sub_score, sub_path = longest(nxt, seen | {node})
-            if sub_score + by_id[node]["cost"] > score:
-                score = sub_score + by_id[node]["cost"]
-                path = [node] + sub_path
-        best[node] = (score, path)
-        return best[node]
+            best[node] = (frame[3], frame[4])
+            stack.pop()
+            if stack:
+                parent = stack[-1]
+                if frame[3] + by_id[parent[0]]["cost"] > parent[3]:
+                    parent[3] = frame[3] + by_id[parent[0]]["cost"]
+                    parent[4] = [parent[0]] + frame[4]
+        return best[start]
 
     critical_path: list[str] = []
     critical_points = 0
     for node in sorted(reachable):
         if not by_id[node]["prereqs"]:  # roots
-            score, path = longest(node, frozenset())
+            score, path = longest(node)
             if score > critical_points:
                 critical_points, critical_path = score, path
 
@@ -228,7 +257,7 @@ body {{ font-family: monospace; background: #1b1b1b; color: #ddd; }}
 svg {{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; }}
 .wrap {{ position: relative; height: 600px; }}
 </style></head><body>
-<h1>Focus map — {mod_dir.name}</h1>
+<h1>Focus map — {html.escape(mod_dir.name)}</h1>
 <p>critical path: {html.escape(cp)} — {graph['critical_path_points']} pts
 ({graph['critical_path_days']} days)</p>
 <p>unreachable: {html.escape(unreach_ids)}</p>
@@ -252,7 +281,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {args.mod_dir} is not a mod directory", file=sys.stderr)
         return 2
 
-    graph = build_graph(args.mod_dir)
+    try:
+        graph = build_graph(args.mod_dir)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.json:
         print(json.dumps(graph, indent=1))

@@ -24,9 +24,9 @@ jobs:
   test:
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install pinned dev deps
-        run: python -m pip install -r requirements-dev.txt "skills-ref==0.1.1" "mcp>=2"
+        run: python -m pip install -r requirements-dev.txt "skills-ref==0.1.1" "mcp>=2,<3"
         shell: bash
       - name: Run test suite
         run: python -m pytest -v
@@ -53,24 +53,24 @@ jobs:
       matrix:
         python: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python }}
       - name: Install dev deps
-        run: python -m pip install -r requirements-dev.txt "mcp>=2"
+        run: python -m pip install -r requirements-dev.txt "mcp>=2,<3"
       - name: Run test suite
         run: python -m pytest -v
 
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.14"
       - name: Install ruff + skills-ref
-        run: python -m pip install "ruff>=0.17" "skills-ref==0.1.1"
+        run: python -m pip install "ruff>=0.17,<1" "skills-ref==0.1.1"
       - name: Ruff check
         run: ruff check tools skills/hoi4-modding/scripts mcp-server tests
       - name: Validate skill frontmatter (every bundle skill)
@@ -85,11 +85,29 @@ jobs:
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Reject symlinks in skills/ before packaging
+        run: |
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          def _is_link(p):
+              return p.is_symlink() or (hasattr(p, "is_junction") and p.is_junction())
+          bad = [str(p) for p in Path("skills").rglob("*") if _is_link(p)]
+          if Path("skills").is_symlink():
+              bad.append("skills")
+          if bad:
+              print("refusing to package: symlinks under skills/:")
+              for p in bad:
+                  print(f"  {p}")
+              sys.exit(1)
+          print("no symlinks under skills/")
+          PY
+        shell: bash
       - name: Package the skill bundle (zip of skills/)
         run: python -c "import shutil; shutil.make_archive('hoi4-skills-bundle', 'zip', '.', 'skills')"
         shell: bash
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: hoi4-skills-bundle
           path: hoi4-skills-bundle.zip

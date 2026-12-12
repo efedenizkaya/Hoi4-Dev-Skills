@@ -19,6 +19,31 @@ import json
 import sys
 from pathlib import Path
 
+MAX_FILES_PER_SCAN = 50000
+_CONTENT_SUFFIXES = (".txt", ".yml", ".yaml", ".gfx", ".gui")
+
+
+def _files_under(root: Path) -> list[Path]:
+    """Content files under `root`, skipping entries whose resolved path
+    escapes the resolved root (symlinks/junctions out of the tree).
+    The count cap applies to content files only."""
+    root_r = Path(root).resolve()
+    out: list[Path] = []
+    for path in sorted(Path(root).glob("**/*")):
+        if not path.is_file() or path.suffix not in _CONTENT_SUFFIXES:
+            continue
+        try:
+            resolved = path.resolve()
+        except (OSError, RuntimeError):
+            continue
+        if resolved != root_r and root_r not in resolved.parents:
+            continue
+        out.append(path)
+        if len(out) > MAX_FILES_PER_SCAN:
+            raise ValueError(
+                f"too many files under {root} (> {MAX_FILES_PER_SCAN} cap)")
+    return out
+
 
 def _vanilla_files(game_dir: Path) -> set[str]:
     """Relative paths of vanilla content files (script + loc + interface)."""
@@ -27,9 +52,8 @@ def _vanilla_files(game_dir: Path) -> set[str]:
         root = game_dir / top
         if not root.is_dir():
             continue
-        for path in root.glob("**/*"):
-            if path.is_file() and path.suffix in (".txt", ".yml", ".yaml", ".gfx", ".gui"):
-                out.add(path.relative_to(game_dir).as_posix())
+        for path in _files_under(root):
+            out.add(path.relative_to(game_dir).as_posix())
     return out
 
 
@@ -37,9 +61,7 @@ def audit_overrides(mod_dir: Path, game_dir: Path) -> list[dict]:
     """Report every mod file that exactly shadows a vanilla file."""
     vanilla = _vanilla_files(game_dir)
     report: list[dict] = []
-    for path in sorted(mod_dir.glob("**/*")):
-        if not path.is_file() or path.suffix not in (".txt", ".yml", ".yaml", ".gfx", ".gui"):
-            continue
+    for path in _files_under(mod_dir):
         rel = path.relative_to(mod_dir).as_posix()
         if rel in vanilla:
             report.append({"kind": "exact-replace", "file": rel})
@@ -58,7 +80,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {label} {d} is not a directory", file=sys.stderr)
             return 2
 
-    report = audit_overrides(args.mod, args.game_dir)
+    try:
+        report = audit_overrides(args.mod, args.game_dir)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(report, indent=1))
     else:

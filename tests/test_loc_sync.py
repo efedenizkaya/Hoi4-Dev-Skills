@@ -89,3 +89,45 @@ def test_rejects_uppercase_language(tmp_path):
     mod = _mod(tmp_path)
     rc = main(["--mod", str(mod), "--lang", "German"])
     assert rc == 2
+
+
+def test_symlinked_language_dir_refused(tmp_path):
+    """A language folder symlinked outside the mod is never written
+    through: exit 2 and the outside tree stays untouched."""
+    import os
+    import shutil
+
+    import pytest
+
+    mod = _mod(tmp_path)
+    outside = tmp_path / "outside_german"
+    outside.mkdir()
+    shutil.rmtree(mod / "localisation" / "german")
+    try:
+        os.symlink(outside, mod / "localisation" / "german",
+                   target_is_directory=True)
+    except OSError:
+        pytest.skip("symlink creation not permitted")
+    rc = main(["--mod", str(mod), "--lang", "german"])
+    assert rc == 2
+    assert not (outside / "zz_sync_l_german.yml").exists()
+
+
+def test_symlinked_stub_refused(tmp_path):
+    """A zz_sync stub symlinked outside the mod is never written
+    through."""
+    import os
+
+    import pytest
+
+    mod = _mod(tmp_path)
+    outside = tmp_path / "outside_stub.yml"
+    outside.write_bytes(b"")
+    stub = mod / "localisation" / "german" / "zz_sync_l_german.yml"
+    try:
+        os.symlink(outside, stub)
+    except OSError:
+        pytest.skip("symlink creation not permitted")
+    rc = main(["--mod", str(mod), "--lang", "german"])
+    assert rc == 2
+    assert outside.read_bytes() == b""

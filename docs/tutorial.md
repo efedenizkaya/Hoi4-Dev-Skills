@@ -16,7 +16,7 @@ Time: ~15 minutes once HOI4 is installed.
 git clone https://github.com/efedenizkaya/Hoi4-Dev-Skills.git
 cd Hoi4-Dev-Skills
 ./install.sh          # or: powershell -ExecutionPolicy Bypass -File install.ps1
-pip install pytest && python -m pytest   # should end: N passed
+pip install -r requirements-dev.txt && python -m pytest   # should end: N passed
 ```
 
 ## 2. Extract your game's data

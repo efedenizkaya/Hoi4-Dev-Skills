@@ -22,7 +22,7 @@ the marker.
 ```bash
 git clone https://github.com/efedenizkaya/Hoi4-Dev-Skills.git
 cd Hoi4-Dev-Skills
-pip install pytest
+pip install -r requirements-dev.txt
 python -m pytest            # full suite; installs must stay green
 ```
 

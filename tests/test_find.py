@@ -129,6 +129,28 @@ def test_record_defaults_to_newest_extracted(tmp_path, monkeypatch, capsys):
     assert "record in 1.19.5.0" in capsys.readouterr().out
 
 
+def test_symlinked_event_file_escaping_mod_skipped(tmp_path):
+    """find indexes only files resolving inside the mod root."""
+    import os
+
+    import pytest
+
+    outside = tmp_path.parent / f"outside_{tmp_path.name}_events.txt"
+    outside.write_text(
+        "add_namespace = evil\ncountry_event = {\n\tid = evil.1\n}\n",
+        encoding="utf-8")
+    try:
+        (tmp_path / "events").mkdir()
+        try:
+            os.symlink(outside, tmp_path / "events" / "evil.txt")
+        except OSError:
+            pytest.skip("symlink creation not permitted")
+        index = index_mod(tmp_path)
+        assert "evil.1" not in index["event"]
+    finally:
+        outside.unlink(missing_ok=True)
+
+
 def test_record_missing_data_exits_2(capsys, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # no extracted/ here
     rc = main(["--record", "annex_country"])

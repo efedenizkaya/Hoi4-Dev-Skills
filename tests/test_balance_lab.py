@@ -102,3 +102,24 @@ def test_json_output(tmp_path):
     main(["--mod", str(mod), "--json", "--out", str(tmp_path / "r.json")])
     data = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
     assert {c["tag"] for c in data["countries"]} == {"GER", "POL"}
+
+
+def test_latest_block_uses_shared_brace_match(tmp_path, monkeypatch):
+    """Block extraction comes from the per-body brace index: every
+    lookup carries the shared match dict, never a rescanning call."""
+    import tools.balance_lab as balance_wrapper
+    from tools.balance_lab import build_report
+    from tools.validate import _extract_block as real_extract
+
+    scanned = []
+
+    def counting(text, open_brace, match=None):
+        scanned.append(match is None)
+        return real_extract(text, open_brace, match)
+
+    monkeypatch.setattr(balance_wrapper._impl_module, "_extract_block",
+                        counting, raising=False)
+    report = build_report(_make_mod(tmp_path))
+    assert scanned and not any(scanned)
+    tags = {c["tag"]: c for c in report["countries"]}
+    assert tags["GER"]["civilian_factories"] == 8

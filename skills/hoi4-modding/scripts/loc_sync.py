@@ -27,6 +27,16 @@ from pathlib import Path
 _LOC_KEY_TEXT_RE = re.compile(r"^\s*([A-Za-z][\w.\-]*):\d*\s*\"(.*)\"\s*$", re.M)
 _LOC_KEY_RE = re.compile(r"^\s*([A-Za-z][\w.\-]*):\d*\s*\"", re.M)
 
+MAX_FILE_BYTES = 64 * 1024 * 1024
+
+
+def _contained(path: Path, root_r: Path) -> bool:
+    try:
+        resolved = path.resolve()
+    except (OSError, RuntimeError):
+        return False
+    return resolved == root_r or root_r in resolved.parents
+
 
 def _read_folder(folder: Path) -> tuple[dict[str, str], set[str]]:
     """english folder: key -> english text. Other folders: key -> None."""
@@ -34,7 +44,14 @@ def _read_folder(folder: Path) -> tuple[dict[str, str], set[str]]:
     keys: set[str] = set()
     if not folder.is_dir():
         return texts, keys
+    folder_r = folder.resolve()
     for path in sorted(folder.glob("**/*.yml")):
+        # never read through a link escaping the folder being synced
+        if not _contained(path, folder_r):
+            continue
+        if path.stat().st_size > MAX_FILE_BYTES:
+            raise ValueError(
+                f"file too large (>{MAX_FILE_BYTES} bytes cap): {path}")
         raw = path.read_bytes()
         if not raw.startswith(b"\xef\xbb\xbf"):
             # BOM-less files are dead to the game: their keys do not count
@@ -54,6 +71,13 @@ def sync_language(mod_dir: Path, lang: str) -> dict:
     missing = sorted(en_keys - have)
 
     target = loc / lang / f"zz_sync_l_{lang}.yml"
+    # writes must stay inside the localisation tree: refuse a symlinked
+    # language dir or stub that resolves outside it
+    loc_r = loc.resolve()
+    if not _contained(loc / lang, loc_r) or not _contained(target, loc_r):
+        raise ValueError(
+            f"localisation/{lang} (or its zz_sync stub) resolves outside "
+            "the localisation tree — refusing to follow the link")
     existing_stub_text = target.read_text(encoding="utf-8-sig",
                                           errors="replace") if target.is_file() else ""
     existing_stub_keys = set(_LOC_KEY_RE.findall(existing_stub_text))
@@ -82,6 +106,12 @@ def main(argv: list[str] | None = None) -> int:
     if not (loc / "english").is_dir():
         print("error: no localisation/english baseline", file=sys.stderr)
         return 2
+    loc_r = loc.resolve()
+    if not _contained(loc / "english", loc_r):
+        print("error: localisation/english resolves outside the "
+              "localisation tree — refusing to follow the link",
+              file=sys.stderr)
+        return 2
 
     langs = [lang.strip() for lang in args.lang.split(",") if lang.strip()]
     for lang in langs:
@@ -97,7 +127,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: language folder localisation/{lang} does not exist",
                   file=sys.stderr)
             return 2
-        plan = sync_language(args.mod, lang)
+        if not _contained(loc / lang, loc_r):
+            print(f"error: localisation/{lang} resolves outside the "
+                  "localisation tree — refusing to follow the link",
+                  file=sys.stderr)
+            return 2
+        try:
+            plan = sync_language(args.mod, lang)
+        except (OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         to_add = plan["to_add"]
         print(f"{lang}: {len(plan['missing'])} missing, {len(to_add)} to add "
               f"-> {plan['target'].name}")

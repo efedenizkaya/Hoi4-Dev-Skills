@@ -30,5 +30,5 @@ select = ["E4", "E7", "E9", "F", "W291", "W292", "W293", "I"]
 "mcp-server/hoi4_mcp.py" = ["E402"]
 
 [dependency-groups]
-dev = ["pytest>=9.0", "ruff>=0.17"]
-mcp = ["mcp>=2"]
+dev = ["pytest>=9.0,<10", "ruff>=0.17,<1"]
+mcp = ["mcp>=2,<3"]

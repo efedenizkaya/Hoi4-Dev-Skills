@@ -28,12 +28,12 @@ try:
     from .find import duplicates, index_mod
     from .loc_report import report as loc_report
     from .override_audit import audit_overrides
-    from .validate import validate_mod
+    from .validate import _sanitize_text, validate_mod
 except ImportError:
     from find import duplicates, index_mod
     from loc_report import report as loc_report
     from override_audit import audit_overrides
-    from validate import validate_mod
+    from validate import _sanitize_text, validate_mod
 
 
 def _markdown(report: dict, mod_dir: Path) -> str:
@@ -49,7 +49,8 @@ def _markdown(report: dict, mod_dir: Path) -> str:
     lines.append("")
     for f in v["findings"][:40]:
         loc = f"{f['file']}:{f['line']}" if f["line"] is not None else f["file"]
-        lines.append(f"- `[{f['severity'].upper()}] {f['rule']}` {loc}: {f['message']}")
+        lines.append(_sanitize_text(
+            f"- `[{f['severity'].upper()}] {f['rule']}` {loc}: {f['message']}"))
     if v["warnings"] + v["errors"] > 40:
         lines.append(f"- … {v['errors'] + v['warnings'] - 40} more")
     if report["duplicate_ids"]:
@@ -152,7 +153,11 @@ def main(argv: list[str] | None = None) -> int:
     game_dir = None if args.no_game else (args.game_dir or _auto_game())
     data_dir = args.data
 
-    report = build_report(args.mod, game_dir=game_dir, data_dir=data_dir)
+    try:
+        report = build_report(args.mod, game_dir=game_dir, data_dir=data_dir)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     score = report["health_score"]
 
     n_errors = report["validator"]["errors"]

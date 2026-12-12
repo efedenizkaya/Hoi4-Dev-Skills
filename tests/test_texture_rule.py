@@ -42,3 +42,23 @@ def test_game_owned_texture_silent_with_real_game_dir(tmp_path):
          "gfx/interface/goals/focus_generic_industry.dds")
     findings = validate_mod(tmp_path, game_dir=FAKE_GAME)
     assert [f for f in findings if f.rule == "missing-texture-file"] == []
+
+
+def test_escaping_texture_paths_never_probe_outside_roots(tmp_path):
+    """A texturefile value must not stat outside the mod/game roots:
+    ../ reaches an existing secret outside the mod, absolute and UNC
+    values are rejected outright. All surface as the same
+    missing-texture-file warning a legitimate missing file gets."""
+    mod = tmp_path / "mod"
+    mod.mkdir()
+    secret = tmp_path / "secret.dds"
+    secret.write_bytes(b"DDS ")
+    for tex in ("../secret.dds", str(secret), "//server/share/x.dds"):
+        interface = mod / "interface"
+        interface.mkdir(parents=True, exist_ok=True)
+        (interface / "mymod.gfx").write_text(
+            'spriteTypes = {\n\tSpriteType = {\n\t\tname = "GFX_x"\n'
+            f'\t\ttexturefile = "{tex}"\n\t}}\n}}\n', encoding="utf-8")
+        findings = validate_mod(mod, game_dir=FAKE_GAME)
+        hits = [f for f in findings if f.rule == "missing-texture-file"]
+        assert len(hits) == 1, tex

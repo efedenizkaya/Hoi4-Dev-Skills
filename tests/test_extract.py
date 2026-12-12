@@ -122,6 +122,19 @@ def test_extract_rejects_missing_documentation(tmp_path):
         extract(empty, tmp_path / "out")
 
 
+def test_extract_rejects_traversal_version(tmp_path):
+    """rawVersion is a directory name under --out: traversal, nested and
+    absolute values are refused before anything is written."""
+    for i, bad in enumerate(("../evil", "..\\evil", "a/b", "/abs/evil")):
+        game = tmp_path / f"game{i}"
+        (game / "documentation").mkdir(parents=True)
+        (game / "launcher-settings.json").write_text(
+            json.dumps({"rawVersion": bad}), encoding="utf-8")
+        with pytest.raises(ValueError, match="single"):
+            extract(game, tmp_path / "out")
+    assert not (tmp_path / "evil").exists()
+
+
 def test_cli_bad_launcher_settings_exits_2(capsys, tmp_path):
     from tools.extract import main
 

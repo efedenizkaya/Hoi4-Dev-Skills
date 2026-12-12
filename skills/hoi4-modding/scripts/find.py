@@ -30,9 +30,12 @@ try:  # sibling import inside the skill bundle
     from .validate import (
         _EVENT_HEADER_RE,
         _FOCUS_DEF_RE,
+        _brace_match,
         _event_ids_in,
         _extract_block,
         _read,
+        _read_bytes_capped,
+        _scan_files,
         _top_level_names,
         mask_comments_and_strings,
     )
@@ -40,9 +43,12 @@ except ImportError:  # repo-root / direct script run
     from validate import (
         _EVENT_HEADER_RE,
         _FOCUS_DEF_RE,
+        _brace_match,
         _event_ids_in,
         _extract_block,
         _read,
+        _read_bytes_capped,
+        _scan_files,
         _top_level_names,
         mask_comments_and_strings,
     )
@@ -50,6 +56,7 @@ except ImportError:  # repo-root / direct script run
 
 def _index_events(path: Path, masked: str, out: dict[str, list]) -> None:
     rel = str(path)
+    match = _brace_match(masked)
     depth = 0
     last = 0
     for m in _EVENT_HEADER_RE.finditer(masked):
@@ -57,14 +64,15 @@ def _index_events(path: Path, masked: str, out: dict[str, list]) -> None:
         last = m.start()
         if depth > 0:
             continue
-        for event_id, line in _event_ids_in(masked, m):
+        for event_id, line in _event_ids_in(masked, m, match):
             out.setdefault(event_id, []).append((rel, line))
 
 
 def _index_focuses(path: Path, masked: str, out: dict[str, list]) -> None:
     rel = str(path)
+    match = _brace_match(masked)
     for m in _FOCUS_DEF_RE.finditer(masked):
-        end = _extract_block(masked, m.end() - 1)
+        end = _extract_block(masked, m.end() - 1, match)
         body = masked[m.end():end]
         id_m = re.search(r"\bid\s*=\s*([\w.\-]+)", body)
         if id_m:
@@ -115,25 +123,25 @@ def index_mod(mod_dir: Path, game_dir: Path | None = None) -> dict[str, dict[str
     }
 
     def scan(root: Path) -> None:
-        for path in sorted(root.glob("events/**/*.txt")):
+        for path in _scan_files(root, "events/**/*.txt"):
             _index_events(path, mask_comments_and_strings(_read(path)), index["event"])
-        for path in sorted(root.glob("common/national_focus/**/*.txt")):
+        for path in _scan_files(root, "common/national_focus/**/*.txt"):
             _index_focuses(path, mask_comments_and_strings(_read(path)), index["focus"])
-        for path in sorted(root.glob("common/scripted_effects/**/*.txt")):
+        for path in _scan_files(root, "common/scripted_effects/**/*.txt"):
             for name, line in _top_level_names(path):
                 index["scripted_effect"].setdefault(name, []).append((str(path), line))
-        for path in sorted(root.glob("common/scripted_triggers/**/*.txt")):
+        for path in _scan_files(root, "common/scripted_triggers/**/*.txt"):
             for name, line in _top_level_names(path):
                 index["scripted_trigger"].setdefault(name, []).append((str(path), line))
-        for path in sorted(root.glob("common/decisions/categories/**/*.txt")):
+        for path in _scan_files(root, "common/decisions/categories/**/*.txt"):
             for name, line in _top_level_names(path):
                 index["decision_category"].setdefault(name, []).append((str(path), line))
-        for path in sorted(root.glob("common/decisions/**/*.txt")):
+        for path in _scan_files(root, "common/decisions/**/*.txt"):
             if "categories" in path.parts:
                 continue
             for name, line in _top_level_names(path):
                 index["decision"].setdefault(name, []).append((str(path), line))
-        for path in sorted(root.glob("common/characters/*.txt")):
+        for path in _scan_files(root, "common/characters/*.txt"):
             masked = mask_comments_and_strings(_read(path))
             _index_depth1_names(path, masked, index["character"], under="characters")
 
@@ -213,19 +221,26 @@ def main(argv: list[str] | None = None) -> int:
                       "tools/extract.py", file=sys.stderr)
                 return 2
         record = None
-        for kind, fname in (("effect", "effects.json"), ("trigger", "triggers.json")):
-            for e in json.loads((data_dir / fname).read_text(encoding="utf-8")):
-                if e["name"] == args.record:
-                    record = {"kind": kind, **e}
+        try:
+            for kind, fname in (("effect", "effects.json"), ("trigger", "triggers.json")):
+                for e in json.loads(
+                        _read_bytes_capped(data_dir / fname).decode("utf-8")):
+                    if e["name"] == args.record:
+                        record = {"kind": kind, **e}
+                        break
+                if record:
                     break
-            if record:
-                break
-        else:
-            for scope, names in json.loads(
-                    (data_dir / "modifiers.json").read_text(encoding="utf-8")).items():
-                if args.record in names:
-                    record = {"kind": "modifier", "name": args.record, "scope": scope}
-                    break
+            else:
+                for scope, names in json.loads(
+                        _read_bytes_capped(
+                            data_dir / "modifiers.json").decode("utf-8")).items():
+                    if args.record in names:
+                        record = {"kind": "modifier", "name": args.record,
+                                  "scope": scope}
+                        break
+        except (OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         if record is None:
             print(f"error: '{args.record}' not found in the extracted database",
                   file=sys.stderr)
@@ -233,7 +248,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(record, indent=1, ensure_ascii=False))
         return 0
 
-    index = index_mod(args.mod, args.game_dir)
+    try:
+        index = index_mod(args.mod, args.game_dir)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.kind:
         index = {k: v for k, v in index.items() if k == args.kind}
 

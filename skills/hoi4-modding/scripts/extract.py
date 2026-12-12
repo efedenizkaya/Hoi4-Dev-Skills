@@ -23,6 +23,7 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parent))
 import argparse
 import json
 import os
+import re
 import sys
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -67,7 +68,15 @@ def _read_version(game_dir: Path) -> str:
     if not version:
         raise ValueError(f"rawVersion missing from {settings} — is this a "
                          "HOI4 install?")
-    return str(version)
+    version = str(version)
+    # rawVersion becomes a directory name under --out: it must be one
+    # safe path component, never absolute or ../ traversal
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version) \
+            or version in (".", ".."):
+        raise ValueError(
+            f"rawVersion {version!r} in {settings} is not a safe single "
+            "path component")
+    return version
 
 
 def _write_json(path: Path, payload) -> None:
@@ -89,6 +98,11 @@ def extract(game_dir: Path, out_dir: Path, summary_out: Path | None = None) -> P
 
     version = _read_version(game_dir)
     data_dir = out_dir / version
+    out_r = Path(out_dir).resolve()
+    if out_r not in data_dir.resolve().parents:
+        raise ValueError(
+            f"version {version!r} would write outside the output "
+            f"directory {out_dir}")
     counts: dict[str, object] = {}
 
     for stem, kind in GAME_DOC_FILES.items():

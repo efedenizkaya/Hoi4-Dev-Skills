@@ -31,17 +31,19 @@ from pathlib import Path
 try:
     from .validate import (
         _EVENT_HEADER_RE,
-        _brace_depth_at,
+        _brace_match,
         _event_ids_in,
         _read,
+        _scan_files,
         mask_comments_and_strings,
     )
 except ImportError:
     from validate import (
         _EVENT_HEADER_RE,
-        _brace_depth_at,
+        _brace_match,
         _event_ids_in,
         _read,
+        _scan_files,
         mask_comments_and_strings,
     )
 
@@ -52,13 +54,20 @@ def build_graph(mod_dir: Path) -> dict:
     defined: set[str] = set()
     edges: list[dict] = []
 
-    for path in sorted(mod_dir.glob("events/**/*.txt")):
+    for path in _scan_files(mod_dir, "events/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
+        match = _brace_match(masked)
         rel = str(path.relative_to(mod_dir))
         current = None  # the event definition we are inside, if any
+        # incremental depth between headers — _brace_depth_at per header
+        # rescans the file prefix every time (quadratic)
+        depth = 0
+        last = 0
         for m in _EVENT_HEADER_RE.finditer(masked):
-            inside = _brace_depth_at(masked, m.start()) > 0
-            ids = _event_ids_in(masked, m)
+            depth += masked.count("{", last, m.start()) - masked.count("}", last, m.start())
+            last = m.start()
+            inside = depth > 0
+            ids = _event_ids_in(masked, m, match)
             if not inside:
                 if ids:
                     current = ids[0][0]
@@ -92,7 +101,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {args.mod_dir} is not a mod directory", file=sys.stderr)
         return 2
 
-    graph = build_graph(args.mod_dir)
+    try:
+        graph = build_graph(args.mod_dir)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     edges = graph["edges"]
     if args.namespace:
         edges = [e for e in edges if e["from"].startswith(args.namespace)]

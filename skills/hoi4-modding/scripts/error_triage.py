@@ -50,13 +50,37 @@ def _classify_one(message: str) -> str:
     return "other"
 
 
+# Caps for untrusted logs: stream line-by-line and fail bounded past
+# these instead of loading the whole file into memory.
+MAX_LOG_BYTES = 64 * 1024 * 1024
+MAX_LOG_LINES = 1_000_000
+
+
+def _clean(s: str) -> str:
+    """Replace C0/C1 control characters (except tab) so crafted log text
+    cannot forge lines or drive terminal escapes when printed."""
+    return "".join(
+        ch if ch == "\t" or (ord(ch) >= 32 and not 127 <= ord(ch) <= 159)
+        else "?" for ch in s)
+
+
 def parse_log(path: Path) -> list[LogError]:
+    size = path.stat().st_size
+    if size > MAX_LOG_BYTES:
+        raise ValueError(
+            f"log too large ({size} bytes > {MAX_LOG_BYTES} cap): {path}")
     errors: list[LogError] = []
-    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
-        m = _LINE_RE.match(line)
-        if m:
-            time, date, source, message = m.groups()
-            errors.append(LogError(time, date, source or "unknown", message))
+    scanned = 0
+    with path.open(encoding="utf-8-sig", errors="replace") as fh:
+        for raw in fh:
+            scanned += 1
+            if scanned > MAX_LOG_LINES:
+                raise ValueError(
+                    f"log has more than {MAX_LOG_LINES} lines (cap): {path}")
+            m = _LINE_RE.match(raw.rstrip("\r\n"))
+            if m:
+                time, date, source, message = m.groups()
+                errors.append(LogError(time, date, source or "unknown", message))
     return errors
 
 
@@ -117,10 +141,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: baseline log not found: {args.against}", file=sys.stderr)
         return 2
 
-    errors = parse_log(args.log)
+    try:
+        errors = parse_log(args.log)
+        baseline = parse_log(args.against) if args.against else None
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.against:
-        baseline = parse_log(args.against)
         delta = diff(baseline, errors)
         regressions = 0
         print(f"{'class':28s} delta")
@@ -131,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         if groups:
             print("\nchanged groups:")
             for (cls, msg), d in sorted(groups.items(), key=lambda kv: kv[1]):
-                print(f"  {d:+d}  [{cls}] {msg[:80]}")
+                print(_clean(f"  {d:+d}  [{cls}] {msg[:80]}"))
         # CI/agent gate: any positive delta (new errors) fails the run
         return 1 if regressions else 0
 
@@ -143,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{'class':28s} count  first example")
     for cls in sorted(buckets, key=lambda c: -len(buckets[c])):
         example = buckets[cls][0].message[:70]
-        print(f"{cls:28s} {len(buckets[cls]):5d}  {example}")
+        print(_clean(f"{cls:28s} {len(buckets[cls]):5d}  {example}"))
     return 0
 
 

@@ -7,7 +7,7 @@ the stdio connection.**
 ## Install
 
 ```bash
-pip install "mcp>=2"
+pip install "mcp>=2,<3"
 ```
 
 Requires **mcp 2.x**: the server imports `mcp.server.mcpserver`, which

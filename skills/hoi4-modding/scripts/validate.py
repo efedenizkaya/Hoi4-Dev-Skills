@@ -19,10 +19,11 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parent))
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 # Paradox script files the rules below apply to, relative to the mod root.
 SCRIPT_GLOBS = ["**/*.txt"]
@@ -34,17 +35,24 @@ _EVENT_HEADER_RE = re.compile(
 _EVENT_BODY_ID_RE = re.compile(r"\bid\s*=\s*([\w.\-]+)")
 
 
-def _event_ids_in(masked: str, header_match: re.Match) -> list[tuple[str, int]]:
+def _event_ids_in(
+    masked: str, header_match: re.Match, match: dict[int, int] | None = None
+) -> list[tuple[str, int]]:
     """`id = X` entries that are direct children of the event block — `id`
     may legally follow nested blocks (immediate etc.), so search the balanced
     body at depth 0, but NOT ids inside nested blocks (those belong to
     firing effects like `country_event = { id = x days = 3 }` in options)."""
     start = header_match.end()
-    end = _extract_block(masked, header_match.end() - 1)
+    end = _extract_block(masked, header_match.end() - 1, match)
     body = masked[start:end]
     out = []
+    # incremental depth between matches — per-id prefix counts are O(n^2)
+    depth = 0
+    last = 0
     for m in _EVENT_BODY_ID_RE.finditer(body):
-        if body.count("{", 0, m.start()) != body.count("}", 0, m.start()):
+        depth += body.count("{", last, m.start()) - body.count("}", last, m.start())
+        last = m.start()
+        if depth != 0:
             continue
         out.append((m.group(1), masked.count("\n", 0, start + m.start()) + 1))
     return out
@@ -65,8 +73,62 @@ class Finding:
     message: str
 
 
+# Resource caps for untrusted mod/game trees: a crafted file must fail
+# with a bounded error, not unbounded memory/CPU. Generous vs vanilla
+# file sizes and counts, so legitimate mods are unaffected.
+MAX_FILE_BYTES = 64 * 1024 * 1024
+MAX_FILES_PER_SCAN = 20000
+
+
 def _read(path: Path) -> str:
+    _check_size(path)
     return path.read_text(encoding="utf-8-sig", errors="replace")
+
+
+def _check_size(path: Path) -> None:
+    size = path.stat().st_size
+    if size > MAX_FILE_BYTES:
+        raise ValueError(
+            f"file too large ({size} bytes > {MAX_FILE_BYTES} cap): {path}")
+
+
+def _read_bytes_capped(path: Path) -> bytes:
+    _check_size(path)
+    return path.read_bytes()
+
+
+def _scan_files(root: Path, pattern: str) -> list[Path]:
+    """Sorted files matching `pattern` under `root`, skipping entries
+    whose resolved path escapes the resolved root (symlinks/junctions
+    out of the tree). Links resolving INSIDE the root still count.
+    Raises ValueError past MAX_FILES_PER_SCAN matches."""
+    root = Path(root)
+    root_r = root.resolve()
+    out: list[Path] = []
+    for path in sorted(root.glob(pattern)):
+        if not path.is_file():
+            continue
+        try:
+            resolved = path.resolve()
+        except (OSError, RuntimeError):
+            continue
+        if resolved != root_r and root_r not in resolved.parents:
+            continue
+        out.append(path)
+        if len(out) > MAX_FILES_PER_SCAN:
+            raise ValueError(
+                f"too many files matching {pattern!r} under {root} "
+                f"(> {MAX_FILES_PER_SCAN} cap)")
+    return out
+
+
+def _sanitize_text(s: str) -> str:
+    """Replace C0/C1 control characters (except tab) so attacker-derived
+    strings cannot forge log lines or drive terminal escapes in text
+    output. JSON output is escaped by json.dumps and unaffected."""
+    return "".join(
+        ch if ch == "\t" or (ord(ch) >= 32 and not 127 <= ord(ch) <= 159)
+        else "?" for ch in s)
 
 
 def mask_comments_and_strings(text: str) -> str:
@@ -147,9 +209,10 @@ def _check_duplicate_event_ids(
     mod_dir: Path, findings: list[Finding], game_event_ids: set[str] | None = None
 ) -> None:
     seen: dict[str, list[tuple[str, int]]] = {}
-    for path in sorted(mod_dir.glob("events/**/*.txt")):
+    for path in _scan_files(mod_dir, "events/**/*.txt"):
         text = _read(path)
         masked = mask_comments_and_strings(text)
+        match = _brace_match(masked)
         # incremental brace depth — _brace_depth_at per header would be O(n^2)
         # on thousands-of-events files
         depth = 0
@@ -161,7 +224,7 @@ def _check_duplicate_event_ids(
                 # inside another block: this is the `country_event` FIRING
                 # effect (e.g. within an option), not an event definition.
                 continue
-            for event_id, line in _event_ids_in(masked, m):
+            for event_id, line in _event_ids_in(masked, m, match):
                 seen.setdefault(event_id, []).append((str(path.relative_to(mod_dir)), line))
     for event_id, spots in sorted(seen.items()):
         if len(spots) == 1 and game_event_ids and event_id in game_event_ids:
@@ -193,10 +256,11 @@ def _load_event_ids_from(events_dir: Path) -> set[str]:
     ids: set[str] = set()
     if not events_dir.is_dir():
         return ids
-    for path in sorted(events_dir.glob("**/*.txt")):
+    for path in _scan_files(events_dir, "**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
+        match = _brace_match(masked)
         for m in _EVENT_HEADER_RE.finditer(masked):
-            ids.update(event_id for event_id, _ in _event_ids_in(masked, m))
+            ids.update(event_id for event_id, _ in _event_ids_in(masked, m, match))
     return ids
 
 
@@ -205,8 +269,8 @@ def _load_loc_keys(
 ) -> set[str]:
     keys: set[str] = set()
     for pattern in LOC_GLOBS:
-        for path in mod_dir.glob(pattern):
-            raw = path.read_bytes()
+        for path in _scan_files(mod_dir, pattern):
+            raw = _read_bytes_capped(path)
             if not raw.startswith(b"\xef\xbb\xbf"):
                 findings.append(
                     Finding(
@@ -227,8 +291,9 @@ def _load_loc_keys(
         game_loc = game_dir / "localisation"
         roots = [game_loc / "english"] if (game_loc / "english").is_dir() else [game_loc]
         for root in roots:
-            for path in root.glob("**/*.yml"):
-                text = path.read_text(encoding="utf-8-sig", errors="replace")
+            for path in _scan_files(root, "**/*.yml"):
+                text = _read_bytes_capped(path).decode(
+                    "utf-8-sig", errors="replace")
                 keys.update(_LOC_KEY_RE.findall(text))
     return keys
 
@@ -237,9 +302,10 @@ _DESC_BLOCK_RE = re.compile(r"\bdesc\s*=\s*\{")
 
 
 def _check_loc_refs(mod_dir: Path, keys: set[str], findings: list[Finding]) -> None:
-    for path in sorted(mod_dir.glob("events/**/*.txt")):
+    for path in _scan_files(mod_dir, "events/**/*.txt"):
         text = _read(path)
         masked = mask_comments_and_strings(text)
+        match = _brace_match(masked)
         rel = str(path.relative_to(mod_dir))
         for m in _LOC_REF_RE.finditer(masked):
             key = m.group(1)
@@ -257,7 +323,7 @@ def _check_loc_refs(mod_dir: Path, keys: set[str], findings: list[Finding]) -> N
         # conditional descriptions: desc = { text = key trigger = {...} }
         # (512 uses in vanilla events)
         for m in _DESC_BLOCK_RE.finditer(masked):
-            end = _extract_block(masked, m.end() - 1)
+            end = _extract_block(masked, m.end() - 1, match)
             body = masked[m.end():end]
             for tm in re.finditer(r"(?m)^\s*text\s*=\s*([\w.\-]+)", body):
                 key = tm.group(1)
@@ -282,8 +348,26 @@ _FOCUS_POS_RE = re.compile(r"\b([xy])\s*=\s*(-?\d+)")
 _FOCUS_TARGET_RE = re.compile(r"\bfocus\s*=\s*([\w.\-]+)")
 
 
-def _extract_block(text: str, open_brace: int) -> int:
+def _brace_match(text: str) -> dict[int, int]:
+    """Map each `{` index to its matching `}` index in one pass. Callers
+    extracting many blocks from one text share this instead of rescanning
+    to EOF per header (quadratic on many/unclosed headers)."""
+    match: dict[int, int] = {}
+    stack: list[int] = []
+    for i, ch in enumerate(text):
+        if ch == "{":
+            stack.append(i)
+        elif ch == "}" and stack:
+            match[stack.pop()] = i
+    return match
+
+
+def _extract_block(
+    text: str, open_brace: int, match: dict[int, int] | None = None
+) -> int:
     """Return the index of the closing brace matching the one at open_brace."""
+    if match is not None:
+        return match.get(open_brace, len(text))
     depth = 0
     for i in range(open_brace, len(text)):
         if text[i] == "{":
@@ -305,11 +389,12 @@ def _collect_focuses(
     given (the game silently keeps one, so this is easy to miss).
     """
     focuses: dict[str, dict] = {}
-    for path in sorted(mod_dir.glob("common/national_focus/**/*.txt")):
+    for path in _scan_files(mod_dir, "common/national_focus/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
+        match = _brace_match(masked)
         rel = str(path.relative_to(mod_dir))
         for m in _FOCUS_DEF_RE.finditer(masked):
-            end = _extract_block(masked, m.end() - 1)
+            end = _extract_block(masked, m.end() - 1, match)
             body = masked[m.end():end]
             id_m = _FOCUS_ID_RE.search(body)
             if not id_m:
@@ -459,7 +544,7 @@ def _load_scripted_names(mod_dir: Path) -> set[str]:
     names: set[str] = set()
     for pattern in ["common/scripted_effects/**/*.txt",
                     "common/scripted_triggers/**/*.txt"]:
-        for path in mod_dir.glob(pattern):
+        for path in _scan_files(mod_dir, pattern):
             names.update(n for n, _line in _top_level_names(path))
     return names
 
@@ -475,17 +560,19 @@ def _check_statement_names(
     if not known:
         return
     for pattern in _SCRIPT_GLOB_EFFECT_CONTEXT:
-        for path in sorted(mod_dir.glob(pattern)):
+        for path in _scan_files(mod_dir, pattern):
             masked = mask_comments_and_strings(_read(path))
+            match = _brace_match(masked)
             rel = str(path.relative_to(mod_dir))
             for block in _EFFECT_CONTEXT_RE.finditer(masked):
-                end = _extract_block(masked, block.end() - 1)
+                end = _extract_block(masked, block.end() - 1, match)
                 body = masked[block.end():end]
+                body_match = _brace_match(body)
                 # cut out trigger/ai_chance sub-blocks (trigger grammar there)
                 cleaned = []
                 pos = 0
                 for sub in re.finditer(r"\b(?:trigger|ai_chance)\s*=\s*\{", body):
-                    sub_end = _extract_block(body, sub.end() - 1)
+                    sub_end = _extract_block(body, sub.end() - 1, body_match)
                     cleaned.append(body[pos:sub.start()])
                     # _extract_block returns the index OF the closing brace;
                     # skip past it or the stray brace corrupts depth counting
@@ -532,7 +619,8 @@ def _load_known_names(data_dir: Path | None) -> set[str]:
     for json_name in ("effects.json", "triggers.json"):
         p = data_dir / json_name
         if p.is_file():
-            known |= {e["name"] for e in json.loads(p.read_text(encoding="utf-8"))}
+            known |= {e["name"] for e in json.loads(
+                _read_bytes_capped(p).decode("utf-8"))}
     return known
 
 
@@ -542,9 +630,7 @@ def _check_focus_references(
     """has_completed_focus targets must exist in mod or vanilla trees.
     Requires the game dir (vanilla ids are legitimate targets)."""
     known = set(_collect_focuses(mod_dir)) | set(_collect_focuses(game_dir))
-    for path in sorted(mod_dir.glob("**/*.txt")):
-        if not path.is_file():
-            continue
+    for path in _scan_files(mod_dir, "**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         rel = str(path.relative_to(mod_dir))
         for m in _HAS_COMPLETED_FOCUS_RE.finditer(masked):
@@ -564,7 +650,7 @@ def _check_focus_references(
 def _check_event_namespaces(mod_dir: Path, findings: list[Finding]) -> None:
     """Every event file should declare its namespace(s) via add_namespace —
     all 128 vanilla event files do (short or block form)."""
-    for path in sorted(mod_dir.glob("events/**/*.txt")):
+    for path in _scan_files(mod_dir, "events/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         if "add_namespace" not in masked:
             findings.append(
@@ -605,7 +691,7 @@ def _load_modifier_db(data_dir: Path) -> set[str]:
     p = data_dir / "modifiers.json"
     if not p.is_file():
         return set()
-    db = json.loads(p.read_text(encoding="utf-8"))
+    db = json.loads(_read_bytes_capped(p).decode("utf-8"))
     known: set[str] = set()
     for names in db.values():
         known.update(names)
@@ -634,17 +720,18 @@ def _check_modifier_names(
     if not known:
         return
     for pattern in _MODIFIER_CONTEXT_GLOBS:
-        for path in sorted(mod_dir.glob(pattern)):
+        for path in _scan_files(mod_dir, pattern):
             masked = mask_comments_and_strings(_read(path))
+            match = _brace_match(masked)
             rel = str(path.relative_to(mod_dir))
             excluded = [
-                (w.start(), _extract_block(masked, w.end() - 1))
+                (w.start(), _extract_block(masked, w.end() - 1, match))
                 for w in _WEIGHT_CONTEXT_RE.finditer(masked)
             ]
             for m in _MODIFIER_BLOCK_RE.finditer(masked):
                 if any(a <= m.start() < b for a, b in excluded):
                     continue
-                end = _extract_block(masked, m.end() - 1)
+                end = _extract_block(masked, m.end() - 1, match)
                 body = masked[m.end():end]
                 depth = 0
                 keys: list[str] = []
@@ -680,7 +767,7 @@ def _load_sprite_names(mod_dir: Path, game_dir: Path) -> set[str]:
     roots = [mod_dir / "interface", game_dir / "interface", game_dir / "dlc"]
     for root in roots:
         if root.is_dir():
-            for path in root.glob("**/*.gfx"):
+            for path in _scan_files(root, "**/*.gfx"):
                 names.update(_SPRITE_DEF_RE.findall(_read(path)))
     return names
 
@@ -692,9 +779,7 @@ def _check_sprite_references(
     interface/*.gfx. A missing SPRITE NAME renders a placeholder with no
     error; only a missing texture file logs."""
     known = _load_sprite_names(mod_dir, game_dir)
-    for path in sorted(mod_dir.glob("**/*.txt")):
-        if not path.is_file():
-            continue
+    for path in _scan_files(mod_dir, "**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         rel = str(path.relative_to(mod_dir))
         for m in _SPRITE_REF_RE.finditer(masked):
@@ -718,12 +803,12 @@ def _load_on_action_names(game_dir: Path) -> set[str]:
     root = game_dir / "common" / "on_actions"
     if not root.is_dir():
         return names
-    for path in root.glob("**/*.txt"):
+    for path in _scan_files(root, "**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         m = _ON_ACTIONS_RE.search(masked)
         if not m:
             continue
-        end = _extract_block(masked, m.end() - 1)
+        end = _extract_block(masked, m.end() - 1, _brace_match(masked))
         body = masked[m.end():end]
         depth = 0
         for sm in _HOOK_NAME_RE.finditer(body):
@@ -743,11 +828,12 @@ def _check_on_actions(
     known = _load_on_action_names(game_dir)
     if not known:
         return
-    for path in sorted(mod_dir.glob("common/on_actions/**/*.txt")):
+    for path in _scan_files(mod_dir, "common/on_actions/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
+        match = _brace_match(masked)
         rel = str(path.relative_to(mod_dir))
         for m in _ON_ACTIONS_RE.finditer(masked):
-            end = _extract_block(masked, m.end() - 1)
+            end = _extract_block(masked, m.end() - 1, match)
             body = masked[m.end():end]
             depth = 0
             for sm in _HOOK_NAME_RE.finditer(body):
@@ -781,7 +867,7 @@ def _check_loc_hygiene(mod_dir: Path, findings: list[Finding]) -> None:
     `english/events/` are normal), and duplicate keys within one file are
     almost always an overwrite bug. Files directly inside localisation/
     have no language folder and are exempt."""
-    for path in sorted(mod_dir.glob("localisation/**/*.yml")):
+    for path in _scan_files(mod_dir, "localisation/**/*.yml"):
         rel = str(path.relative_to(mod_dir))
         parts = path.relative_to(mod_dir / "localisation").parts
         if len(parts) < 2:
@@ -789,7 +875,7 @@ def _check_loc_hygiene(mod_dir: Path, findings: list[Finding]) -> None:
         folder_lang = parts[0]
         if folder_lang == "replace":
             continue  # replace/ overrides every language by design
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        text = _read_bytes_capped(path).decode("utf-8-sig", errors="replace")
         headers = _LOC_HEADER_RE.findall(text)
         if headers and headers[0] != folder_lang:
             findings.append(
@@ -831,7 +917,7 @@ _EVENT_LOC_KEY_RE = re.compile(r"^[a-z0-9_]+\.\d+(\.[a-z0-9_]+)?$")
 def _check_descriptor(mod_dir: Path, findings: list[Finding]) -> None:
     """replace_path skips vanilla content entirely — a destructive
     compatibility decision the user must confirm."""
-    for path in sorted(mod_dir.glob("*.mod")):
+    for path in _scan_files(mod_dir, "*.mod"):
         text = _read(path)
         for m in _REPLACE_PATH_RE.finditer(text):
             findings.append(
@@ -852,7 +938,7 @@ def _idea_tokens(root: Path) -> set[str]:
     exist (vanilla uses wrappers, many mods do not), so depth 1 and 2 are
     both collected."""
     toks: set[str] = set()
-    for path in root.glob("common/ideas/**/*.txt"):
+    for path in _scan_files(root, "common/ideas/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         depth = 0
         for m in re.finditer(r"([{}])|(?m:^[ \t]*)([A-Za-z_][\w.]*)\s*=", masked):
@@ -873,13 +959,18 @@ def _check_reference_targets(
     known_events = set(_load_event_ids_from(game_dir / "events")) | mod_event_ids
     known_ideas = _idea_tokens(game_dir) | _idea_tokens(mod_dir)
 
-    for path in sorted(mod_dir.glob("events/**/*.txt")):
+    for path in _scan_files(mod_dir, "events/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
+        match = _brace_match(masked)
         rel = str(path.relative_to(mod_dir))
+        depth = 0
+        last = 0
         for m in _EVENT_HEADER_RE.finditer(masked):
-            if _brace_depth_at(masked, m.start()) == 0:
+            depth += masked.count("{", last, m.start()) - masked.count("}", last, m.start())
+            last = m.start()
+            if depth == 0:
                 continue  # a definition, not a firing reference
-            for ref_id, _line in _event_ids_in(masked, m):
+            for ref_id, _line in _event_ids_in(masked, m, match):
                 if ref_id not in known_events:
                     findings.append(
                         Finding(
@@ -892,9 +983,7 @@ def _check_reference_targets(
                         )
                     )
 
-    for path in sorted(mod_dir.glob("**/*.txt")):
-        if not path.is_file():
-            continue
+    for path in _scan_files(mod_dir, "**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         rel = str(path.relative_to(mod_dir))
         for m in _IDEA_REF_RE.finditer(masked):
@@ -917,10 +1006,10 @@ def _check_unused_event_loc(mod_dir: Path, findings: list[Finding]) -> None:
     mod's events are leftovers. Dynamic-key construction makes general
     unused-loc detection unreliable, so this stays scoped to event keys."""
     script = "\n".join(
-        _read(p) for p in sorted(mod_dir.glob("events/**/*.txt")) if p.is_file()
+        _read(p) for p in _scan_files(mod_dir, "events/**/*.txt")
     )
-    for path in sorted(mod_dir.glob("localisation/**/*.yml")):
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    for path in _scan_files(mod_dir, "localisation/**/*.yml"):
+        text = _read_bytes_capped(path).decode("utf-8-sig", errors="replace")
         rel = str(path.relative_to(mod_dir))
         for m in _LOC_KEY_RE.finditer(text):
             key = m.group(1)
@@ -938,7 +1027,7 @@ def _check_unused_event_loc(mod_dir: Path, findings: list[Finding]) -> None:
 
 
 def _check_periodic_hooks(mod_dir: Path, findings: list[Finding]) -> None:
-    for path in sorted(mod_dir.glob("common/on_actions/**/*.txt")):
+    for path in _scan_files(mod_dir, "common/on_actions/**/*.txt"):
         masked = mask_comments_and_strings(_read(path))
         rel = str(path.relative_to(mod_dir))
         depth = 0
@@ -973,12 +1062,34 @@ def _check_texture_files(
     is skipped (cannot know the vanilla gfx tree)."""
     if game_dir is None:
         return
-    for path in sorted(mod_dir.glob("interface/**/*.gfx")):
+    roots = [Path(mod_dir).resolve(), Path(game_dir).resolve()]
+
+    def _texture_found(tex: str) -> bool:
+        # Reject absolute/UNC/drive-qualified values outright (never stat
+        # them), then require lexical AND resolved containment under a
+        # root before existence counts as found.
+        if tex.startswith("/") or PureWindowsPath(tex).drive:
+            return False
+        for root in roots:
+            cand = Path(os.path.normpath(root / tex))
+            if root not in cand.parents:
+                continue
+            if not cand.is_file():
+                continue
+            try:
+                resolved = cand.resolve()
+            except (OSError, RuntimeError):
+                continue
+            if resolved == root or root in resolved.parents:
+                return True
+        return False
+
+    for path in _scan_files(mod_dir, "interface/**/*.gfx"):
         text = _read(path)
         rel = str(path.relative_to(mod_dir))
         for m in re.finditer(r'texturefile\s*=\s*"([^"]+)"', text):
             tex = m.group(1).replace("\\", "/")
-            if (mod_dir / tex).is_file() or (game_dir / tex).is_file():
+            if _texture_found(tex):
                 continue
             findings.append(
                 Finding(
@@ -1004,9 +1115,7 @@ def validate_mod(
     """
     findings: list[Finding] = []
     for pattern in SCRIPT_GLOBS:
-        for path in sorted(mod_dir.glob(pattern)):
-            if not path.is_file():
-                continue
+        for path in _scan_files(mod_dir, pattern):
             rel = str(path.relative_to(mod_dir))
             _check_balance(rel, _read(path), findings)
 
@@ -1033,16 +1142,20 @@ def validate_mod(
         _check_on_actions(mod_dir, findings, game_dir)
         _check_texture_files(mod_dir, findings, game_dir)
         mod_event_ids: set[str] = set()
-        for _p in sorted(mod_dir.glob('events/**/*.txt')):
-            if not _p.is_file():
-                continue
+        for _p in _scan_files(mod_dir, 'events/**/*.txt'):
             # mask ONCE per file — the old comprehension re-read and
             # re-masked the whole file per header (O(n * filesize))
             _masked = mask_comments_and_strings(_read(_p))
+            _match = _brace_match(_masked)
+            _depth = 0
+            _last = 0
             for _h in _EVENT_HEADER_RE.finditer(_masked):
-                if _brace_depth_at(_masked, _h.start()) == 0:
+                _depth += (_masked.count("{", _last, _h.start())
+                           - _masked.count("}", _last, _h.start()))
+                _last = _h.start()
+                if _depth == 0:
                     mod_event_ids.update(
-                        eid for eid, _ in _event_ids_in(_masked, _h))
+                        eid for eid, _ in _event_ids_in(_masked, _h, _match))
         _check_reference_targets(mod_dir, findings, game_dir, mod_event_ids)
     return findings
 
@@ -1100,7 +1213,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    findings = validate_mod(args.mod_dir, args.data, game_dir)
+    try:
+        findings = validate_mod(args.mod_dir, args.data, game_dir)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps([
             {
@@ -1115,7 +1232,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         for f in findings:
             loc = f"{f.file}:{f.line}" if f.line is not None else f.file
-            print(f"[{f.severity.upper()}] {f.rule} {loc}: {f.message}")
+            print(_sanitize_text(
+                f"[{f.severity.upper()}] {f.rule} {loc}: {f.message}"))
         errors = sum(1 for f in findings if f.severity == "error")
         warnings = len(findings) - errors
         print(f"\n{errors} error(s), {warnings} warning(s)")
