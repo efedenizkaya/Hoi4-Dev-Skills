@@ -3,7 +3,11 @@
 [![CI](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml/badge.svg)](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Status: usable.** Skill + tools verified against HOI4 **1.20+** (currently 1.20.2.0).
+> **Status: usable.** Skill + tools: script surface re-verified against
+> HOI4 **1.20+** (currently 1.20.2.0 — extract counts, `version_diff` +0/-0,
+> census; see CHANGELOG 1.7.0/1.7.1); claims-register rows carry over from
+> the last full pass (1.19.5.0/1.20.1.0 per-row stamps), not a full
+> 1.20.2.0 re-pass.
 > See the [changelog](CHANGELOG.md).
 
 Verified, game-derived **bundle of Agent Skills** and tooling for

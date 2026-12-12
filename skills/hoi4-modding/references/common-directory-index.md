@@ -3,7 +3,10 @@
 Navigational map of every entry in the game's `common/` folder — what it
 holds and where this skill covers it. File counts measured on a real
 **1.20.2.0** install (2026-12-12): each count is the files under that
-`common/` entry, recursive (94 entries). Expect drift per patch —
+`common/` entry, recursive (93 vanilla entries; 94 observed on the
+measuring install including the known non-vanilla
+`msgrdk_achievements.json` leftover, counted only as a known
+non-vanilla file — see its row below). Expect drift per patch —
 re-derive the counts by counting files under `<install>/common/`, and
 the versioned script data with `scripts/extract.py`;
 `scripts/stale_check.py` only tells you whether the skill's verified
@@ -69,7 +72,7 @@ their references (`(partial)` where coverage is orientation-only). No
 | `military_industrial_organization/` | 63 | MIOs (design companies) | mio.md |
 | `modifier_definitions/` | 2 | custom modifier type declarations | ideas-and-modifiers.md |
 | `modifiers/` | 5 | static modifier stacks (incl. difficulty) | ideas-and-modifiers.md |
-| `msgrdk_achievements.json` | 1 | NOT vanilla — third-party leftover in one install; never document from it | — |
+| `msgrdk_achievements.json` | 1 | NOT vanilla — third-party leftover in one install; never document from it (counted in the observed total only as a known non-vanilla file, not as a vanilla entry — see header) | — |
 | `mtth/` | 1 | mean-time-to-happen blocks for ops/agency AI | common-script-systems-b.md (partial) |
 | `names/` | 1 | ace + operation name pools | small-systems.md |
 | `national_focus/` | 82 | national focus trees | national-focus.md |

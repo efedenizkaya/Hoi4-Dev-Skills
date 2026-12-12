@@ -82,7 +82,10 @@ language folder, not in english. CLAIM(loc-font-coverage) `[unverified]`
 1. `python tools/validate.py <mod_dir>` — BOM warnings, missing keys used
    by events.
 2. Grep your keys against usage: every `name`/`desc`/`title` reference
-   resolves (validator does this for events).
+   resolves (validator does this for events). Event-pattern keys
+   (`ns.N[.letter]`) referenced by no event file are leftovers (scoped
+   validator rule; general unused-loc is unreliable due to dynamic keys).
+   CLAIM(unused-loc-key)
 3. In-game: open the event/idea; `[Root.GetNameDef]` wrong scope shows a
    literal tag like `GER` instead of "Germany" — a scoping bug, not a loc
    bug.

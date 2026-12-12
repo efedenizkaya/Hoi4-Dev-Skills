@@ -59,6 +59,10 @@ CLAIM(idea-body-fields)
 - Timed ideas: `add_timed_idea = { idea = <idea> days = 180 }` — check the
   exact field set in effects.json for your version before using extras like
   `mins`.
+- Idea tokens passed to `add_ideas`/`remove_ideas`/`has_idea` must resolve
+  to a mod or vanilla idea (idea tokens are the depth-1/2 names in
+  `common/ideas`); the validator checks this game-dir-aware
+  (spot-verified true positives). CLAIM(unknown-idea-reference)
 
 CLAIM(idea-script-effects)
 

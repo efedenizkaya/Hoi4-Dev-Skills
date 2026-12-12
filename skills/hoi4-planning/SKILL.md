@@ -33,8 +33,11 @@ milestone, and a risk list written down before code exists. This skill
 writes plans, not mod code — implementation belongs to `hoi4-modding`,
 and finding/sharpening the concept belongs to `hoi4-ideation`.
 
-> **Verified against HOI4 1.20+ (currently 1.20.2.0) on 2026-12-12** —
-> the same stamp as the sibling `hoi4-modding` skill. Re-derive current
+> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.0)
+> on 2026-12-12; claims-register rows not re-passed on 1.20.2.0** —
+> the same stamp as the sibling `hoi4-modding` skill (extract counts,
+> `version_diff` +0/-0 and census re-checked; register rows carry over
+> from the last full pass). Re-derive current
 > data instead of trusting any list here:
 >
 > ```bash

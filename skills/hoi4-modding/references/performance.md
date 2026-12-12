@@ -55,5 +55,6 @@ CLAIM(perf-optimizations)
 
 1. `scripts/validate.py` — the `periodic-effect-performance` rule flags
    every `on_daily`/`on_hourly` hook (heuristic label).
+   CLAIM(periodic-effect-performance)
 2. Profile with the steps above; fix the top `gamestate.hourly` entries.
 3. Re-profile the SAME time window and compare `ms`.

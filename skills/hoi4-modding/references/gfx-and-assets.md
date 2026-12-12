@@ -25,6 +25,9 @@ spriteTypes = {
   missing one renders the "unknown" placeholder **without an error**;
   a missing texture file is a real `error.log` line.
   CLAIM(missing-sprite-silent)
+- `texturefile` entries in mod `.gfx` files must exist in the mod or the
+  game gfx tree; the validator checks this (`missing-texture-file`).
+  CLAIM(missing-texture-file)
 
 ## Image formats
 

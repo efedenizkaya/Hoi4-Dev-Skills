@@ -1,7 +1,9 @@
 # Reference coverage map
 
-Honest inventory: every system in the game's `common/` folder (94 entries,
-re-census 2026-12-12, game 1.20.2.0) and whether this skill covers it.
+Honest inventory: every system in the game's `common/` folder (93 vanilla
+entries — 94 observed on the measuring install including the known
+non-vanilla `msgrdk_achievements.json` leftover; re-census 2026-12-12,
+game 1.20.2.0) and whether this skill covers it.
 `covered` = a reference file grounds it; `partial` = mentioned inside
 another reference; `uncovered` = not documented here yet. This map exists
 so contributors can pick work and users can check before trusting.
@@ -22,14 +24,14 @@ so contributors can pick work and users can check before trusting.
 | `scripted_guis` | [scripted-gui.md](../skills/hoi4-modding/references/scripted-gui.md) |
 | `scripted_localisation` | [localisation.md](../skills/hoi4-modding/references/localisation.md) |
 | `technologies`, `technology_tags`, `land_doctrines` | [tech-tree.md](../skills/hoi4-modding/references/tech-tree.md) |
-| `units` (sub_units + equipment, 298 files @1.20.1) | [units-and-equipment.md](../skills/hoi4-modding/references/units-and-equipment.md) |
+| `units` (sub_units + equipment, 298 files @1.20.2) | [units-and-equipment.md](../skills/hoi4-modding/references/units-and-equipment.md) |
 | `bop` (Balance of Power) | [balance-of-power.md](../skills/hoi4-modding/references/balance-of-power.md) |
 | `raids` | [raids.md](../skills/hoi4-modding/references/raids.md) |
 | `operations` | [operations.md](../skills/hoi4-modding/references/operations.md) |
-| `peace_conference` (37 files @1.20.1) | [peace-conference.md](../skills/hoi4-modding/references/peace-conference.md) |
+| `peace_conference` (37 files @1.20.2) | [peace-conference.md](../skills/hoi4-modding/references/peace-conference.md) |
 | `game_rules`, `ideologies`, `buildings` | [small-systems.md](../skills/hoi4-modding/references/small-systems.md) |
 | `bookmarks`, `names`, `difficulty_settings`, `map_modes` | [small-systems.md](../skills/hoi4-modding/references/small-systems.md) |
-| `special_projects` (17 files @1.20.1) | [special-projects.md](../skills/hoi4-modding/references/special-projects.md) |
+| `special_projects` (17 files @1.20.2) | [special-projects.md](../skills/hoi4-modding/references/special-projects.md) |
 | `map/` (high-risk orientation) | [map-modding.md](../skills/hoi4-modding/references/map-modding.md) |
 | `ai_focuses` (research-weight personas) | [ai-strategy.md](../skills/hoi4-modding/references/ai-strategy.md) |
 | `.mod` descriptors, load order, overrides | [mod-structure.md](../skills/hoi4-modding/references/mod-structure.md) |
@@ -105,7 +107,9 @@ left. The index of every entry, covered or not, lives in
 [common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md).
 
 Not vanilla: one install in the wild carried `msgrdk_achievements.json` —
-a third-party leftover. Never document from it.
+a third-party leftover. Never document from it; it is counted in the
+observed 94 only as a known non-vanilla file, not in the 93 vanilla
+entries.
 
 Non-`common` surfaces are not part of this census and remain as before:
 `map/` deep-editing has an orientation page

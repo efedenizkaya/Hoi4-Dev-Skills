@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.7.1 — claims honesty fixes (1.20.2.0 stamps qualified) (2026-12-12)
+
+- **Version stamps qualified** (all five SKILL.md files + README
+  status line): the machine-readable `game-version-verified: "1.20.2.0"`
+  lines are unchanged (`stale_check.py` parses them), but the prose
+  now says what 1.20.2.0 actually re-verified (extract counts
+  554/601/1132, `version_diff 1.20.1.0 -> 1.20.2.0` +0/-0, `common/`
+  census) versus what carries over (claims-register rows, last full
+  pass per-row 1.19.5.0/1.20.1.0 stamps — no full 1.20.2.0 row-by-row
+  re-pass was done, per the 1.7.0 entry below).
+- **Claims register header** rewritten: 350 rows, per-row
+  versions/dates instead of a single "1.19.5.0 for all rows", and the
+  carry-over stated explicitly. Seven rows (`unset-var-zero`,
+  `on-actions-silent`, `state-uniqueness`, `map-csv-risk`,
+  `template-rename-breaks-oob`, `map-warning-first`, `map-risk-tiers`)
+  now carry `**unverified**` in Source — no source was invented. The
+  five rows that had no marker anywhere gained one in their matching
+  reference (`unknown-event-reference`, `unknown-idea-reference`,
+  `unused-loc-key`, `periodic-effect-performance`,
+  `missing-texture-file`).
+- **`missing-add-namespace` recount**: 128/128 -> 129/129 (counted in
+  `<game>/events/*.txt` on the 1.20.2.0 install, 2026-12-12);
+  `directory-index-counts` stamp aligned to 1.20.2.0 (2026-12-12).
+- **Census wording clarified**: 93 vanilla `common/` entries, plus
+  the known non-vanilla `msgrdk_achievements.json` leftover counted
+  only as such (94 observed on the measuring install); coverage tags
+  `@1.20.1` -> `@1.20.2` for the identical 298/37/17 counts.
+- **Repo version 1.7.1** (metadata.json + pyproject.toml).
+
 ## 1.7.0 — bundle completion: hoi4-review + hoi4-release + whole-bundle CI package (2026-12-12)
 
 The bundle gains the two remaining process skills, completing the

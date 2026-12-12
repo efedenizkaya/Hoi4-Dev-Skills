@@ -2,8 +2,9 @@
 name: hoi4-modding
 description: >
   Verified Hearts of Iron IV modding knowledge for writing, reviewing and
-  debugging HOI4 mod code, for the HOI4 1.20+ line (currently verified
-  against 1.20.2.0). Use for ANY task involving HOI4 mods or Paradox
+  debugging HOI4 mod code, for the HOI4 1.20+ line (script surface
+  re-verified against 1.20.2.0; claims-register rows carried over —
+  see stamp below). Use for ANY task involving HOI4 mods or Paradox
   script: events, national focus trees, decisions, ideas and modifiers,
   national spirits, characters, MIOs, tech trees, scripted GUIs, variables,
   localisation, mod structure, .mod descriptors, error.log triage and
@@ -33,7 +34,15 @@ mods. Grounded in the game's own machine-generated documentation
 through the game's own error log — not through memory, not through wiki
 scrapes.
 
-> **Verified against HOI4 1.20+ (currently 1.20.2.0) on 2026-12-12** (1.19.4.1 + 1.19.5.0 + 1.20.0.0 + 1.20.1.0 + 1.20.2.0 data retained under extracted/ for version_diff comparisons).
+> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.0)
+> on 2026-12-12** — extract counts (554 effects / 601 triggers /
+> 1132 modifiers), `version_diff 1.20.1.0 -> 1.20.2.0` +0/-0, and the
+> `common/` census were re-checked; the claims-register rows were
+> **not** re-passed on 1.20.2.0 and carry over from the last full pass
+> (per-row 1.19.5.0 / 1.20.1.0 stamps — see `docs/claims-register.md`
+> header and CHANGELOG 1.7.0). (1.19.4.1 + 1.19.5.0 + 1.20.0.0 +
+> 1.20.1.0 + 1.20.2.0 data retained under extracted/ for version_diff
+> comparisons).
 > The game changes every patch; this stamp goes stale by design. Re-derive
 > current data instead of trusting it:
 >
