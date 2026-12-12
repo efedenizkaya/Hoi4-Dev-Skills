@@ -20,8 +20,8 @@ compatibility: >
   extracted data set from scripts/extract.py (Python 3.10+); without it,
   name checks in the plan are marked [unverified].
 metadata:
-  game-version-verified: "1.20.1.0"
-  verified-on: "2026-12-11"
+  game-version-verified: "1.20.2.0"
+  verified-on: "2026-12-12"
 ---
 
 # HOI4 Planning Skill
@@ -33,7 +33,7 @@ milestone, and a risk list written down before code exists. This skill
 writes plans, not mod code — implementation belongs to `hoi4-modding`,
 and finding/sharpening the concept belongs to `hoi4-ideation`.
 
-> **Verified against HOI4 1.20+ (currently 1.20.1.0) on 2026-12-11** —
+> **Verified against HOI4 1.20+ (currently 1.20.2.0) on 2026-12-12** —
 > the same stamp as the sibling `hoi4-modding` skill. Re-derive current
 > data instead of trusting any list here:
 >

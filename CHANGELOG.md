@@ -1,5 +1,74 @@
 # Changelog
 
+## 1.7.0 — bundle completion: hoi4-review + hoi4-release + whole-bundle CI package (2026-12-12)
+
+The bundle gains the two remaining process skills, completing the
+modder's loop (ideate → plan → build → review → release). Like 1.6.0
+added skills as a minor bump, this is **1.7.0** (new capability,
+backwards compatible), not a patch. `hoi4-modding` stays the domain
+expert and is unchanged; the new skills point into its references and
+tools instead of duplicating them.
+
+- **NEW skill `skills/hoi4-review/`** — reviewing HOI4 mod code and
+  mod PRs read-only. Reuses the domain skill's working agreement
+  verbatim by reference (review ≠ modify authority boundary, finding
+  labels `definite`/`probable`/`heuristic`/`intentional`, evidence
+  lanes, response template, tool paths). Review checklist ordered by
+  blast radius: descriptor/load order → scope flow →
+  effect/trigger names vs `extracted/<version>` → loc keys/BOM/
+  encoding → gfx references → focus/decision graph integrity →
+  performance traps. Exact `validate.py` / `error_triage.py` /
+  `doctor.py` candidate runs, actionable finding shape
+  (file:line, classification, what breaks, the fix, evidence lane),
+  and an explicit do-not-flag list (intentional vanilla overrides the
+  validator downgrades to `vanilla-event-override`, vanilla-defined
+  references, script whitespace, deliberate filename prefixes,
+  unmeasured periodic hooks). Copy-ready report skeleton in
+  `references/review-report.md`.
+- **NEW skill `skills/hoi4-release/`** — taking a mod from "works
+  locally" to a shippable release: descriptor pair correctness
+  (`.mod` + inside-folder `descriptor.mod`, `supported_version="1.20.*"`
+  for the 1.20+ line, `replace_path` risks), ship/exclude file list
+  (dev scaffolding, `extracted/` game data, local logs stay out),
+  versioning + changelog conventions, `[unverified]`
+  save-compatibility expectations, a pre-release gate checklist on
+  the existing tools (validate/doctor/loc_report/error_triage deltas,
+  clean-launch lane labelled static-only vs game-verified), and
+  post-release triage of user `error.log` deltas. Workshop upload
+  mechanics beyond the sourced `descriptor-inside` / `remote_file_id`
+  facts are labelled `[unverified]`, never asserted.
+- **CI package job ships the whole bundle**: the manual `package` job
+  now zips all of `skills/` (`hoi4-skills-bundle.zip`: `hoi4-modding`,
+  `hoi4-ideation`, `hoi4-planning`, `hoi4-review`, `hoi4-release`)
+  instead of only `hoi4-modding`; the lint job's frontmatter
+  validation now loops every `skills/*/` directory. Installers needed
+  no change (they already glob `skills/*/`), nor did the generalised
+  skill tests.
+- **Repo version 1.7.0** (metadata.json + pyproject.toml). The new
+  skills carry the same verified stamp as the bundle
+  (`game-version-verified: "1.20.2.0"`, 2026-12-12) — nothing claims a
+  game version newer than what is verified. README bundle table and
+  `metadata.json` `skills` array list all five skills.
+- **1.20.2.0 re-verification** (the local install moved from 1.20.1.0
+  during this work; `stale_check.py` caught it): extracted
+  `extracted/1.20.2.0` (counts identical: 554 effects, 601 triggers,
+  1132 modifiers; counts-only summary in
+  `docs/data-summaries/1.20.2.0.json`), `version_diff
+  1.20.1.0 -> 1.20.2.0` reports **+0/-0** script entries, and the
+  `common/` census re-counts identically (94 entries, 298 `units/`
+  files, 37 `peace_conference/` files, 17 `special_projects/` files).
+  Bundle version stamps moved to 1.20.2.0 on that evidence (all five
+  SKILL.md files, README status line, `metadata.json` `gameVersion`,
+  `docs/coverage.md` and `common-directory-index.md` census stamps).
+  Per the 1.2.1 precedent, claims-register rows carry over on the
+  identical script surface; a full row-by-row re-pass tagged
+  1.20.1.0 remains a follow-up. Historical measurement records (kit
+  `verification.json` files, per-reference "measured on" lines) were
+  deliberately not rewritten.
+- Deliberately left `[unverified]`: Steam Workshop upload UI/limits/
+  propagation mechanics and save-compatibility outcomes — neither is
+  derivable from this repo's game files.
+
 ## 1.6.0 — skill bundle: hoi4-ideation + hoi4-planning (2026-12-11)
 
 The repo stops being a single-skill repo and becomes a bundle: HOI4

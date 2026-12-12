@@ -2,7 +2,7 @@
 
 Navigational map of every entry in the game's `common/` folder — what it
 holds and where this skill covers it. File counts measured on a real
-**1.20.1.0** install (2026-12-11): each count is the files under that
+**1.20.2.0** install (2026-12-12): each count is the files under that
 `common/` entry, recursive (94 entries). Expect drift per patch —
 re-derive the counts by counting files under `<install>/common/`, and
 the versioned script data with `scripts/extract.py`;

@@ -1,7 +1,7 @@
 # Reference coverage map
 
 Honest inventory: every system in the game's `common/` folder (94 entries,
-re-census 2026-12-11, game 1.20.1.0) and whether this skill covers it.
+re-census 2026-12-12, game 1.20.2.0) and whether this skill covers it.
 `covered` = a reference file grounds it; `partial` = mentioned inside
 another reference; `uncovered` = not documented here yet. This map exists
 so contributors can pick work and users can check before trusting.
@@ -93,14 +93,14 @@ vanilla — see the linked reference):
 `defines` stays partial (blast-radius warning in
 [misc-systems.md](../skills/hoi4-modding/references/misc-systems.md)).
 
-## Uncovered (1.20.1.0 census: 0 systems)
+## Uncovered (1.20.2.0 census: 0 systems)
 
 The former 39 systems with no reference text — counted as the rows tagged
 `gap (script)`, `gap (AI)` or `gap (cos)` in
 [common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md)
 (19 script + 6 AI + 14 cosmetic) — now all have reference text: 22 are
 covered (see the Covered table) and 17 are partial (see above). No
-`common/` system from the 1.20.1.0 census remains uncovered; 0 systems are
+`common/` system from the 1.20.2.0 census remains uncovered; 0 systems are
 left. The index of every entry, covered or not, lives in
 [common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md).
 

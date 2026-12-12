@@ -3,7 +3,7 @@ name: hoi4-modding
 description: >
   Verified Hearts of Iron IV modding knowledge for writing, reviewing and
   debugging HOI4 mod code, for the HOI4 1.20+ line (currently verified
-  against 1.20.1.0). Use for ANY task involving HOI4 mods or Paradox
+  against 1.20.2.0). Use for ANY task involving HOI4 mods or Paradox
   script: events, national focus trees, decisions, ideas and modifiers,
   national spirits, characters, MIOs, tech trees, scripted GUIs, variables,
   localisation, mod structure, .mod descriptors, error.log triage and
@@ -21,8 +21,8 @@ compatibility: >
   works from embedded knowledge but marks exhaustive lists as potentially
   stale.
 metadata:
-  game-version-verified: "1.20.1.0"
-  verified-on: "2026-12-11"
+  game-version-verified: "1.20.2.0"
+  verified-on: "2026-12-12"
 ---
 
 # HOI4 Modding Skill
@@ -33,7 +33,7 @@ mods. Grounded in the game's own machine-generated documentation
 through the game's own error log — not through memory, not through wiki
 scrapes.
 
-> **Verified against HOI4 1.20+ (currently 1.20.1.0) on 2026-12-11** (1.19.4.1 + 1.19.5.0 + 1.20.0.0 + 1.20.1.0 data retained under extracted/ for version_diff comparisons).
+> **Verified against HOI4 1.20+ (currently 1.20.2.0) on 2026-12-12** (1.19.4.1 + 1.19.5.0 + 1.20.0.0 + 1.20.1.0 + 1.20.2.0 data retained under extracted/ for version_diff comparisons).
 > The game changes every patch; this stamp goes stale by design. Re-derive
 > current data instead of trusting it:
 >

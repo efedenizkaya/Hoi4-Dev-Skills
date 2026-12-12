@@ -73,20 +73,23 @@ jobs:
         run: python -m pip install "ruff>=0.17" "skills-ref==0.1.1"
       - name: Ruff check
         run: ruff check tools skills/hoi4-modding/scripts mcp-server tests
-      - name: Validate skill frontmatter
-        run: python -m skills_ref.cli validate skills/hoi4-modding
+      - name: Validate skill frontmatter (every bundle skill)
+        run: for d in skills/*/; do python -m skills_ref.cli validate "$d" || exit 1; done
+        shell: bash
 
-  # Manual only: a skill zip is built per release by the maintainer
+  # Manual only: a bundle zip is built per release by the maintainer
   # (gh release create can attach it); not worth a leg on every push.
+  # Ships the whole skills/ bundle (every skills/*/ skill), not just
+  # hoi4-modding — the installers consume skills/*/ directly.
   package:
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v7
-      - name: Package the skill (.skill = zip of the skill dir)
-        run: python -c "import shutil; shutil.make_archive('hoi4-modding', 'zip', 'skills', 'hoi4-modding')"
+      - name: Package the skill bundle (zip of skills/)
+        run: python -c "import shutil; shutil.make_archive('hoi4-skills-bundle', 'zip', '.', 'skills')"
         shell: bash
       - uses: actions/upload-artifact@v7
         with:
-          name: hoi4-modding-skill
-          path: hoi4-modding.zip
+          name: hoi4-skills-bundle
+          path: hoi4-skills-bundle.zip

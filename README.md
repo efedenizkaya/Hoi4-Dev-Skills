@@ -3,13 +3,14 @@
 [![CI](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml/badge.svg)](https://github.com/efedenizkaya/Hoi4-Dev-Skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Status: usable.** Skill + tools verified against HOI4 **1.20+** (currently 1.20.1.0).
+> **Status: usable.** Skill + tools verified against HOI4 **1.20+** (currently 1.20.2.0).
 > See the [changelog](CHANGELOG.md).
 
 Verified, game-derived **bundle of Agent Skills** and tooling for
 AI-assisted **Hearts of Iron IV** modding: a domain skill that writes
-and debugs mod code, plus process skills for finding the idea and
-planning the build. Makes AI coding assistants (Claude Code,
+and debugs mod code, plus process skills covering the whole modder's
+workflow — finding the idea, planning the build, reviewing the result,
+and releasing it. Makes AI coding assistants (Claude Code,
 Codex, Cursor, Gemini CLI, OpenCode, ZCode, …) write mod code that the
 game itself accepts — checked against the game's own error logs and the
 official documentation shipped inside the game install.
@@ -55,6 +56,8 @@ Paste any of these to an agent with the skill installed:
 - *"I want to make an HOI4 mod but have no idea what — give me 2–3
   concepts I could actually ship first."*
 - *"Turn this concept into a milestone plan with verification steps."*
+- *"Review my mod at `<path>` — findings by blast radius, don't fix anything."*
+- *"Prepare this mod for release: descriptor check, ship/exclude list, pre-release gate."*
 - *"Run the doctor on my mod at `<path>` and give me the top 5 findings."*
 - *"Add a decision that gives 5% stability for 50 political power to my
   mod at `<path>` — then prove it validates."*
@@ -79,10 +82,13 @@ changes needed.
 | `skills/hoi4-modding/` | any task involving HOI4 mod code — events, focus trees, decisions, ideas, MIOs, tech, localisation, debugging | The domain expert. Router (`SKILL.md`): core rules (scope flow, encoding, verification), evidence lanes (lint → log triage → game run), and a routing table to **35 references** (loaded on demand): every `common/` system from AI strategy and characters through peace conferences, special projects, performance profiling and map orientation — full map in [docs/coverage.md](docs/coverage.md), directory-level index in [references/common-directory-index.md](skills/hoi4-modding/references/common-directory-index.md). Plus **6 asset kits**: copy-paste event, decision, focus, ideas, characters and scripted GUI file sets that pass the validator out of the box. |
 | `skills/hoi4-ideation/` | "what should I build?", a vague concept to sharpen, choosing a country/system/theme | Finds and sharpens mod ideas grounded in the real game: extracted effects/triggers/modifiers, the directory index and the claims register; per-slot variant techniques (focus trees, decisions, MIOs, special projects, BoP, raids, operations), first-release scope triage, Workshop differentiation, and a worksheet ending in 2–3 candidate concepts with effort/risk estimates. No gameplay claim without a source or `[unverified]`. |
 | `skills/hoi4-planning/` | a concept is chosen and the user asks how to build it, in what order, or what to verify when | Turns the concept into an implementation plan: mod file layout, milestone slicing (each milestone independently validatable), a verification plan per milestone tied to `validate.py` / `error_triage.py` / `playtest.py` / `architect.py`, a risk list (scope flow, load order/overrides, loc BOM, save compatibility), and a checkbox plan template following [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). |
+| `skills/hoi4-review/` | asked to review, audit, or doctor a mod or a mod PR/diff before merge or release | Read-only review ordered by blast radius (descriptor/load order → scope flow → effect/trigger names vs `extracted/<version>` → loc keys/BOM → gfx references → focus/decision graph integrity → performance traps), reusing the domain skill's finding labels (`definite`/`probable`/`heuristic`/`intentional`), evidence lanes and response discipline instead of restating them. Runs `validate.py`/`error_triage.py`/`doctor.py` on the candidate and ends in a copy-ready findings report (file:line, what breaks, the fix); intentional vanilla overrides the validator downgrades are recorded as accepted, not flagged. |
+| `skills/hoi4-release/` | a mod works locally and the user asks to package, version, gate, or publish it | Takes the mod to a shippable release: descriptor pair correctness (`descriptor.mod` + `.mod`, `supported_version="1.20.*"` for the 1.20+ line, `replace_path` risks), ship/exclude file list (dev scaffolding, extracted game data, local logs stay out), versioning + changelog, `[unverified]` save-compatibility expectations, a pre-release gate built on the existing tools, and post-release triage of user `error.log` deltas. Workshop upload mechanics that cannot be verified from the repo are labelled `[unverified]`, never asserted. |
 
 The process skills point into `hoi4-modding`'s references and tools
-instead of duplicating them, so system facts stay in one place.
-Review and release skills are planned as further bundle entries.
+instead of duplicating them, so system facts stay in one place. The
+bundle is the full loop: ideate → plan → build (domain skill) → review
+→ release.
 
 - **Claims register**: every hard claim sourced and version-stamped.
 

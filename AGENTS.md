@@ -9,8 +9,12 @@ installers install all of them.
   read it before any HOI4 modding task; it routes to references and
   defines the verification loop), `skills/hoi4-ideation/SKILL.md`
   (finding/sharpening mod ideas), `skills/hoi4-planning/SKILL.md`
-  (chosen concept → milestone plan). The process skills point into
-  `hoi4-modding`'s references/tools instead of duplicating them.
+  (chosen concept → milestone plan), `skills/hoi4-review/SKILL.md`
+  (read-only review of a mod candidate/PR, findings by blast radius),
+  and `skills/hoi4-release/SKILL.md` (descriptor/file-list/versioning
+  gate → shippable release + post-release triage). The process skills
+  point into `hoi4-modding`'s references/tools instead of duplicating
+  them.
 - Tools (run from this repo root): `python tools/validate.py <mod_dir>`,
   `python tools/extract.py`, `python tools/error_triage.py …`,
   `python tools/find.py …`, `python tools/new_mod.py …`. The same

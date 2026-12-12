@@ -20,8 +20,8 @@ compatibility: >
   extracted data set from scripts/extract.py (Python 3.10+); without it,
   ideas are marked [unverified] against the installed game version.
 metadata:
-  game-version-verified: "1.20.1.0"
-  verified-on: "2026-12-11"
+  game-version-verified: "1.20.2.0"
+  verified-on: "2026-12-12"
 ---
 
 # HOI4 Ideation Skill
@@ -33,7 +33,7 @@ each with an effort/risk estimate — never with code. Implementation
 belongs to `hoi4-modding`; turning the chosen concept into milestones
 belongs to `hoi4-planning`.
 
-> **Verified against HOI4 1.20+ (currently 1.20.1.0) on 2026-12-11** —
+> **Verified against HOI4 1.20+ (currently 1.20.2.0) on 2026-12-12** —
 > the same stamp as the sibling `hoi4-modding` skill. Re-derive current
 > data instead of trusting any list here:
 >

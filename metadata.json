@@ -2,8 +2,8 @@
   "name": "hoi4-dev-skills",
   "description": "Verified, game-derived Agent Skills bundle and tooling for AI-assisted Hearts of Iron IV modding.",
   "license": "MIT",
-  "version": "1.6.0",
-  "gameVersion": "1.20.1.0",
+  "version": "1.7.0",
+  "gameVersion": "1.20.2.0",
   "spec": "https://agentskills.io/specification",
   "repository": "https://github.com/efedenizkaya/Hoi4-Dev-Skills",
   "skills": [
@@ -18,6 +18,14 @@
     {
       "id": "hoi4-planning",
       "purpose": "Turn a chosen concept into an implementation plan: file layout, milestones, per-milestone verification and a risk list."
+    },
+    {
+      "id": "hoi4-review",
+      "purpose": "Review HOI4 mod code and mod PRs read-only, ordered by blast radius, reusing the domain skill's labels, evidence lanes and tools; ends in an actionable findings report."
+    },
+    {
+      "id": "hoi4-release",
+      "purpose": "Take a mod from works-locally to a shippable release: descriptor pair, supported_version, replace_path risks, ship/exclude list, versioning + changelog, save-compat expectations, pre-release gate and post-release error.log triage."
     }
   ]
 }
