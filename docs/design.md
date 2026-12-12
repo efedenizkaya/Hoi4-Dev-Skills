@@ -47,8 +47,8 @@ errors, in the user's game version, on the first or second try.
    paraphrased not copied) — tracked in `docs/claims-register.md`.
 5. **Honesty**: game version verified against is stamped in SKILL.md; unverified
    claims are labeled; a re-derive command tells agents/users how to refresh.
-6. **Dogfooding**: validated against the owner's real, hand-made mod
-   (`mod/germany`) throughout development.
+6. **Dogfooding**: validated against a real, hand-made test mod
+   throughout development.
 
 ## Non-goals
 
@@ -83,9 +83,8 @@ errors, in the user's game version, on the first or second try.
   workflow. A `wiki/` folder (in-game wiki HTML) also exists in the install
   for local reference. All game-derived content stays local; nothing is
   committed.
-- Owner's mod is at `Documents/Paradox Interactive/Hearts of Iron IV/mod/germany`
-  (common/, events/, gfx/, history/, interface/, localisation/ ×5 languages)
-  — the primary test target for linter and skill quality.
+- A test mod (common/, events/, gfx/, history/, interface/, localisation/
+  ×5 languages) — the primary test target for linter and skill quality.
 - Steam Workshop content root: `C:\Program Files (x86)\Steam\steamapps\workshop\content\394360`
   — available locally for corpus research (how popular mods structure things)
   and eval fixtures; never redistributed.
@@ -193,7 +192,7 @@ hoi4-dev-skills/
   extractor input spec (`docs/setup-game-data.md`).
 - **Phase 1 — Tools**: `extract.py` (dump → JSON + metadata summary),
   `validate.py` (rule set v1), `error_triage.py`; pytest suite; run all
-  against `mod/germany`.
+  against a test mod.
 - **Phase 2 — Skill core**: SKILL.md router (core rules: scope flow ROOT/
   FROM/THIS, version stamp, verification loop, routing table) + 4 highest-
   value references first (events, national-focus, debugging-and-logs,
