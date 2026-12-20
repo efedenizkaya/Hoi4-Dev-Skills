@@ -65,8 +65,11 @@ House rules:
    Describe: what changed, which claims were (re)verified and against
    which game version.
 
-CI runs the suite on Linux and Windows plus the install smoke test and
-frontmatter validation. A red CI means the PR waits.
+CI runs on GitHub-hosted runners for every push and PR: the suite on
+Linux (Python 3.10 + 3.12) plus ruff and skill frontmatter validation.
+The Windows / real-game leg (PowerShell + POSIX install smoke tests, eval
+self-test) is self-hosted and `workflow_dispatch`-only — an explicit
+opt-in that never gates a PR. A red CI means the PR waits.
 
 ## Reporting game-version drift
 

@@ -123,9 +123,13 @@ Install details and agent support tiers:
 | `tools/run_evals.py` | eval harness — grade mod directories against eval definitions (`--self-test` proves the shipped kits satisfy their gates) |
 | `tools/pdx_doc_parser.py` | parser for the game's machine-generated `documentation/*.md` files (used by `extract.py`) |
 
-Python 3.10+, stdlib only — CI exercises it on the maintainer's
-self-hosted Windows runner (Python 3.14) via `.github/workflows/ci.yml`; other platforms
-and versions are untested. Details:
+Python 3.10+, stdlib only — default CI runs entirely on GitHub-hosted
+runners via `.github/workflows/ci.yml`: pytest on Python 3.10 + 3.12 and
+ruff + skill frontmatter checks on 3.14, on every push and PR. The
+maintainer's self-hosted Windows runner (Python 3.14, real HOI4 install,
+PowerShell smoke tests, eval self-test) is an **opt-in leg**, triggered
+manually with `workflow_dispatch` only — it is never required for a push
+or PR to go green. Details:
 [docs/setup-game-data.md](docs/setup-game-data.md).
 
 An optional read-only MCP server over these same tools now exists —

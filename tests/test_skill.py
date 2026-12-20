@@ -149,6 +149,63 @@ def test_relative_links_resolve():
                 assert (md.parent / path_part).exists(), f"{skill_dir.name}/{md.name}: broken link {target}"
 
 
+# Pre-existing links from inside a skill to repo-root files (docs/,
+# CHANGELOG.md): they resolve in a repository checkout but not in an
+# installed skill dir. Grandfathered here until they are unlinked —
+# remove an entry in the same change that fixes its link.
+_REPO_ROOT_LINK_DEBT = {
+    "hoi4-modding/references/common-directory-index.md:../../../docs/coverage.md",
+    "hoi4-planning/SKILL.md:../../docs/CONTRIBUTING.md",
+    "hoi4-release/SKILL.md:../../CHANGELOG.md",
+}
+
+
+def _levels_outside_skill_root(skill_dir: Path, resolved: Path) -> int:
+    """Directory levels ``resolved`` sits above ``skill_dir`` (0 = inside
+    the skill, 1 = alongside it, where sibling skills live)."""
+    skill_parts = skill_dir.resolve().parts
+    resolved_parts = resolved.resolve().parts
+    common = 0
+    for skill_part, resolved_part in zip(skill_parts, resolved_parts):
+        if skill_part != resolved_part:
+            break
+        common += 1
+    return len(skill_parts) - common
+
+
+def test_links_within_one_level_of_skill_root():
+    """Every relative link in SKILL.md / references/*.md resolves from
+    the file's own directory and stays within one directory level above
+    its skill root: inside the skill, or in a sibling skill dir. The
+    installers copy every skills/* dir side by side, so sibling links
+    (``../hoi4-modding/...`` from SKILL.md, ``../../hoi4-modding/...``
+    from references/) are allowed and must resolve; deeper escapes
+    only resolve in a repo checkout, not once installed."""
+    violations = set()
+    for skill_dir in SKILL_DIRS:
+        md_files = [_skill_md(skill_dir)]
+        refs_dir = skill_dir / "references"
+        if refs_dir.is_dir():
+            md_files += sorted(refs_dir.glob("*.md"))
+        for md in md_files:
+            text = md.read_text(encoding="utf-8")
+            for target in re.findall(r"\]\(([^)\s]+)\)", text):
+                if target.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                path_part = target.split("#")[0]
+                if not path_part:
+                    continue
+                resolved = md.parent / path_part
+                assert resolved.exists(), (
+                    f"{skill_dir.name}/{md.name}: broken link {target}")
+                if _levels_outside_skill_root(skill_dir, resolved) > 1:
+                    rel = md.relative_to(skill_dir).as_posix()
+                    violations.add(f"{skill_dir.name}/{rel}:{path_part}")
+    assert violations - _REPO_ROOT_LINK_DEBT == set(), (
+        f"links escaping >1 level above their skill root: "
+        f"{sorted(violations - _REPO_ROOT_LINK_DEBT)}")
+
+
 def test_routing_table_rows_resolve():
     """Links inside each skill's 'Routing table' section (and any
     'routing' heading) must resolve — see also test_relative_links_resolve."""

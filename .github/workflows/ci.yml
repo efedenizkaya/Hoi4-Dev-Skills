@@ -3,10 +3,11 @@ name: CI
 on:
   push:
     branches: [main]
+  # Every default push/PR job below is GitHub-hosted, so foreign PR code
+  # never touches the maintainer's machine. pull_request is safe again.
+  # The self-hosted leg is opt-in (workflow_dispatch only), never on a PR.
+  pull_request:
   workflow_dispatch:
-  # pull_request intentionally absent: this workflow runs on a self-hosted
-  # runner. If the repo ever goes public, foreign PR code would execute on
-  # the maintainer's machine.
 
 permissions:
   contents: read
@@ -15,14 +16,22 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Two legs: the maintainer's self-hosted Windows runner (Python 3.14, Git
-# Bash + PowerShell smoke tests, evals) and GitHub-hosted Ubuntu jobs that
-# keep CI alive when that machine is offline and cover the Python
-# 3.10-3.14 matrix. pull_request stays OFF: self-hosted jobs must never
-# execute foreign code.
+# Default CI (push + pull_request) is entirely GitHub-hosted and never
+# needs a self-hosted runner to be online:
+#   - test-linux (ubuntu-latest, Python 3.10 + 3.12): pytest at the
+#     requires-python floor and the most-deployed mid version.
+#   - lint (ubuntu-latest, Python 3.14): ruff + skills_ref frontmatter
+#     validation for every bundle skill.
+# The maintainer's self-hosted Windows runner (Python 3.14, real HOI4
+# install, Git Bash + PowerShell smoke tests, eval self-test) is kept as
+# an explicit opt-in leg: `test` and `package` are gated on
+# `workflow_dispatch` and are never on the push/PR critical path.
 jobs:
   test:
+    # Opt-in only: real-game / Windows-specific checks. Skipped on push
+    # and PR, so no self-hosted dependency on the default path.
     runs-on: self-hosted
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install pinned dev deps
@@ -43,9 +52,9 @@ jobs:
 
   # GitHub-hosted leg: runner-independent + Python compat. Matrix is the
   # floor (3.10 — the requires-python claim) plus the most-deployed mid
-  # (3.12); 3.14 runs on the self-hosted leg. skills-ref is NOT installed
-  # here: it requires Python >=3.11 and no test imports it (frontmatter
-  # validation lives in the lint job).
+  # (3.12); 3.14 runs on the self-hosted opt-in leg and the lint job.
+  # skills-ref is NOT installed here: it requires Python >=3.11 and no
+  # test imports it (frontmatter validation lives in the lint job).
   test-linux:
     runs-on: ubuntu-latest
     strategy:
@@ -81,9 +90,12 @@ jobs:
   # (gh release create can attach it); not worth a leg on every push.
   # Ships the whole skills/ bundle (every skills/*/ skill), not just
   # hoi4-modding — the installers consume skills/*/ directly.
+  # Gated on workflow_dispatch (never on push/PR) and waits for all test
+  # legs to pass, so a release artifact is only built from green code.
   package:
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'
+    needs: [test, test-linux, lint]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Reject symlinks in skills/ before packaging
