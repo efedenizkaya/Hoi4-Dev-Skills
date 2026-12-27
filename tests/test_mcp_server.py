@@ -54,6 +54,23 @@ def test_doctor_tool_returns_report(srv):
     assert data["validator"]["errors"] >= 1
 
 
+def test_doctor_tool_forwards_game_and_data_dirs(srv, monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_build_report(mod_dir, game_dir=None, data_dir=None):
+        captured["mod_dir"] = mod_dir
+        captured["game_dir"] = game_dir
+        captured["data_dir"] = data_dir
+        return {"health_score": 100}
+
+    monkeypatch.setattr(srv.doctor_impl, "build_report", fake_build_report)
+    data = json.loads(srv.doctor(str(MINI), data_dir=str(tmp_path), game_dir=str(FAKE_GAME)))
+    assert data == {"health_score": 100}
+    assert captured["mod_dir"] == MINI
+    assert captured["data_dir"] == tmp_path
+    assert captured["game_dir"] == FAKE_GAME
+
+
 def test_loc_coverage_tool(srv, tmp_path):
     loc = tmp_path / "localisation"
     (loc / "english").mkdir(parents=True)
@@ -78,6 +95,16 @@ def test_stale_verified_reads_skill(srv):
         encoding="utf-8")
     stamp = _re.search(r'game-version-verified:\s*"?([\w.]+)"?', skill).group(1)
     assert srv._stale_verified() == stamp
+    assert srv._stale_verified() == srv.stale_check_impl._verified_version()
+
+
+def test_staleness_check_uses_stale_check_module(srv, monkeypatch, tmp_path):
+    (tmp_path / "launcher-settings.json").write_text(
+        json.dumps({"rawVersion": "9.9.9.9"}), encoding="utf-8")
+    monkeypatch.setattr(srv, "find_game_dir", lambda: tmp_path)
+    monkeypatch.setattr(srv.stale_check_impl, "_verified_version", lambda: "9.9.9.9")
+    data = json.loads(srv.staleness_check())
+    assert data == {"installed": "9.9.9.9", "skill_verified": "9.9.9.9", "stale": False}
 
 
 def test_to_json_caps_oversize_results(srv):

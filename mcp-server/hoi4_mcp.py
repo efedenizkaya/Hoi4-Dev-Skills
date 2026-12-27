@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import functools
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -27,6 +26,7 @@ import doctor as doctor_impl
 import error_triage as error_triage_impl
 import find as find_impl
 import loc_report as loc_report_impl
+import stale_check as stale_check_impl
 import validate as validate_impl
 from chain_map import build_graph as _chain_graph
 from extract import find_game_dir
@@ -94,11 +94,15 @@ def validate_mod(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
 
 @mcp.tool()
 @_bounded
-def doctor(mod_dir: str) -> str:
+def doctor(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
     """One-shot mod health report: validator + duplicate identifier audit
     + vanilla override inventory + localisation coverage, with a 0-100
     health score. Returns the full report as JSON."""
-    report = doctor_impl.build_report(Path(mod_dir))
+    report = doctor_impl.build_report(
+        Path(mod_dir),
+        game_dir=Path(game_dir) if game_dir else None,
+        data_dir=Path(data_dir) if data_dir else None,
+    )
     return _to_json(report)
 
 
@@ -181,10 +185,7 @@ def staleness_check() -> str:
 
 
 def _stale_verified() -> str:
-    text = (_REPO / "skills" / "hoi4-modding" / "SKILL.md").read_text(
-        encoding="utf-8")
-    m = re.search(r'game-version-verified:\s*"?([\w.]+)"?', text)
-    return m.group(1) if m else "?"
+    return stale_check_impl._verified_version() or "?"
 
 
 def main() -> None:

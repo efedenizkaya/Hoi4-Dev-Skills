@@ -1,6 +1,6 @@
 ---
 description: Hearts of Iron IV modding tasks in this workspace
-globs: ["**/*.txt", "**/*.yml", "common/**", "events/**", "history/**", "localisation/**", "interface/**"]
+globs: ["**/*.txt", "**/*.yml", "*.mod", "**/*.gfx", "**/*.gui", "common/**", "events/**", "history/**", "localisation/**", "interface/**"]
 alwaysApply: false
 ---
 
@@ -8,6 +8,9 @@ alwaysApply: false
 
 - Read `skills/hoi4-modding/SKILL.md` first; follow its Working agreement
   (first-use discovery, review ≠ modify, finding labels) and routing table.
+- For workflow phases, use the sibling bundle skills: `hoi4-ideation`
+  (concept selection), `hoi4-planning` (milestones), `hoi4-review`
+  (read-only review), and `hoi4-release` (packaging/gating).
 - After any script change, run the verification loop:
   `python tools/validate.py <mod_dir>` (repo root) — fix new findings
   before claiming success.

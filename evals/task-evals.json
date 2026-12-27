@@ -36,5 +36,39 @@
     "unknown-sprite"
    ]
   }
+ },
+ {
+  "name": "ideas-gold",
+  "task": "Add a custom idea slot and national spirit with localisation.",
+  "mod_dir": "skills/hoi4-modding/assets/kits/ideas-kit",
+  "expect": {
+   "max_errors": 0,
+   "forbidden_rules": [
+    "missing-loc-key"
+   ]
+  }
+ },
+ {
+  "name": "characters-gold",
+  "task": "Add a multi-role character (leader/advisor/commander) with localisation.",
+  "mod_dir": "skills/hoi4-modding/assets/kits/characters-kit",
+  "expect": {
+   "max_errors": 0,
+   "forbidden_rules": [
+    "missing-loc-key"
+   ]
+  }
+ },
+ {
+  "name": "scripted-gui-gold",
+  "task": "Add a scripted GUI panel with window definition and localisation.",
+  "mod_dir": "skills/hoi4-modding/assets/kits/scripted-gui-kit",
+  "expect": {
+   "max_errors": 0,
+   "forbidden_rules": [
+    "missing-loc-key",
+    "unknown-sprite"
+   ]
+  }
  }
 ]

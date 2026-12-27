@@ -21,9 +21,17 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # Every directory under skills/ is one skill in the bundle; adding a
 # skill there is enough — the installers pick it up automatically.
-$skillDirs = @(Get-ChildItem -Path (Join-Path $root "skills") -Directory | Sort-Object Name)
+# Check the directory exists first: with $ErrorActionPreference = "Stop"
+# Get-ChildItem on a missing skills/ would throw before the exit-2
+# guard below could run (install.sh has the same guard).
+$skillsPath = Join-Path $root "skills"
+if (-not (Test-Path $skillsPath)) {
+    [Console]::Error.WriteLine("error: no skill directories found under skills/")
+    exit 2
+}
+$skillDirs = @(Get-ChildItem -Path $skillsPath -Directory | Sort-Object Name)
 if ($skillDirs.Count -eq 0) {
-    Write-Error "no skill directories found under skills/"
+    [Console]::Error.WriteLine("error: no skill directories found under skills/")
     exit 2
 }
 

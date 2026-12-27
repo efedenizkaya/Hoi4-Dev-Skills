@@ -55,3 +55,23 @@ def test_install_ps1_rejects_escaping_junction(tmp_path):
     assert proc.returncode != 0
     assert "reparse point" in (proc.stdout + proc.stderr)
     assert not (dest / "demo-skill").exists()
+
+
+@pytest.mark.skipif(shutil.which("powershell") is None, reason="powershell not available")
+@pytest.mark.parametrize("create_empty_skills", [False, True], ids=["missing", "empty"])
+def test_install_ps1_missing_or_empty_skills_exits_2(tmp_path, create_empty_skills):
+    """Missing or empty skills/ exits 2 with a clear stderr message."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    if create_empty_skills:
+        (repo / "skills").mkdir()
+    shutil.copy2(ROOT / "install.ps1", repo / "install.ps1")
+    proc = subprocess.run(
+        [
+            "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+            "-File", str(repo / "install.ps1"), "-Mode", "list",
+        ],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 2
+    assert "no skill directories found under skills/" in proc.stderr

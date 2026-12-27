@@ -19,13 +19,13 @@ rather than silently degrading.
 | Tool | Wraps | Read-only over |
 |---|---|---|
 | `validate_mod` | scripts/validate.py | a mod directory |
-| `doctor` | scripts/doctor.py | health report + score |
+| `doctor` | scripts/doctor.py | health report + score (optional `data_dir`, `game_dir`) |
 | `find_identifier` | scripts/find.py | mod + vanilla identifier index |
 | `event_chain_map` | scripts/chain_map.py | event firing graph |
 | `loc_coverage` | scripts/loc_report.py | language folders |
 | `vanilla_overrides` | scripts/override_audit.py | mod vs vanilla shadows |
 | `triage_error_log` | scripts/error_triage.py | error.log (+ baseline diff) |
-| `staleness_check` | inline in `mcp-server/hoi4_mcp.py` (reads the install's `launcher-settings.json` and the `game-version-verified` stamp in `skills/hoi4-modding/SKILL.md`; does not import `scripts/stale_check.py`) | installed vs verified version |
+| `staleness_check` | scripts/stale_check.py (`_verified_version()`) + install's `launcher-settings.json` | installed vs verified version |
 
 ## Client configuration
 

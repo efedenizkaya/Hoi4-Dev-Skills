@@ -14,6 +14,10 @@ The agent should:
 2. Run `python tools/validate.py <mod_dir> [--data extracted/<version>]`
    and classify every finding: definite / probable / heuristic /
    intentional (a vanilla-event redefinition is `intentional`, not a bug).
+   As applicable, also run `python tools/doctor.py --mod <mod_dir>`,
+   `python tools/override_audit.py --mod <mod_dir> --game-dir <game>`,
+   `python tools/chain_map.py <mod_dir> --show-undefined`, and
+   `python tools/focus_map.py <mod_dir>`.
 3. Trace changed identifiers with `python tools/find.py <id> --mod
    <mod_dir> --game-dir <game>` — who references them, who breaks if they
    change.
