@@ -5,7 +5,7 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-  # Python dev deps (pytest, skills-ref, mcp)
+  # Python dev deps (pytest, ruff, skills-ref, mcp)
   - package-ecosystem: "pip"
     directory: "/"
     schedule:

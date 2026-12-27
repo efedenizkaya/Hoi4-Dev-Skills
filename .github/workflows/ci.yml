@@ -18,10 +18,11 @@ concurrency:
 
 # Default CI (push + pull_request) is entirely GitHub-hosted and never
 # needs a self-hosted runner to be online:
-#   - test-linux (ubuntu-latest, Python 3.10 + 3.12): pytest at the
+#   - test-linux (ubuntu-latest, Python 3.10 + 3.12): pytest (includes
+#     install.sh smoke tests on Linux) + eval self-test at the
 #     requires-python floor and the most-deployed mid version.
 #   - lint (ubuntu-latest, Python 3.14): ruff + skills_ref frontmatter
-#     validation for every bundle skill.
+#     validation for every bundle skill + JSON syntax check.
 # The maintainer's self-hosted Windows runner (Python 3.14, real HOI4
 # install, Git Bash + PowerShell smoke tests, eval self-test) is kept as
 # an explicit opt-in leg: `test` and `package` are gated on
@@ -32,6 +33,7 @@ jobs:
     # and PR, so no self-hosted dependency on the default path.
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install pinned dev deps
@@ -57,6 +59,7 @@ jobs:
   # test imports it (frontmatter validation lives in the lint job).
   test-linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -70,9 +73,12 @@ jobs:
         run: python -m pip install -r requirements-dev.txt "mcp>=2,<3"
       - name: Run test suite
         run: python -m pytest -v
+      - name: Eval self-test (kits satisfy their gates)
+        run: python tools/run_evals.py --evals evals/task-evals.json --self-test
 
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -85,6 +91,19 @@ jobs:
       - name: Validate skill frontmatter (every bundle skill)
         run: for d in skills/*/; do python -m skills_ref.cli validate "$d" || exit 1; done
         shell: bash
+      - name: Validate JSON files (metadata, evals, data summaries)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = [Path("metadata.json")]
+          files += sorted(Path("evals").glob("*.json"))
+          files += sorted(Path("docs/data-summaries").glob("*.json"))
+          for p in files:
+              json.loads(p.read_text(encoding="utf-8"))
+              print(f"OK {p.as_posix()}")
+          PY
+        shell: bash
 
   # Manual only: a bundle zip is built per release by the maintainer
   # (gh release create can attach it); not worth a leg on every push.
@@ -96,6 +115,7 @@ jobs:
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'
     needs: [test, test-linux, lint]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Reject symlinks in skills/ before packaging
