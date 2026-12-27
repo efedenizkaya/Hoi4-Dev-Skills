@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 1.7.2 — HOI4 1.20.2.1 sync & audit fixes (2026-12-27)
 
 - **HOI4 1.20.2.1 ("Operation Postern", checksum `cd8b`) script-surface
   sync:** holiday hotfix (2 MP fixes + 1 special-project facility crash).
@@ -32,9 +32,14 @@
     passed `game_dir`/`data_dir` through MCP `doctor()` and reused
     `stale_check` logic in `mcp-server/hoi4_mcp.py`, expanded
     `evals/task-evals.json` to all 6 kits, updated Cursor/Cline adapters
-    and `prompts/review-mod-pr.md`, and added eval `--self-test` to
-    Linux CI.
-- Package version remains **1.7.1**.
+    and `prompts/review-mod-pr.md`, and cleared repo-root link debt so
+    installed skills stand alone.
+  - Hardened `install.ps1` missing/empty `skills/` exit-2 guard (with
+    regression tests), added `CODE_OF_CONDUCT.md` and root
+    `CONTRIBUTING.md`, added CI job timeouts, eval `--self-test` on
+    Linux CI, stdlib JSON validation in `lint`, and refreshed `.github/`
+    templates (`game-update.yml` placeholder `1.20.2.1`, PR checklist,
+    dependabot comment).
 
 ## 1.7.1 — claims honesty fixes (1.20.2.0 stamps qualified) (2026-12-12)
 
