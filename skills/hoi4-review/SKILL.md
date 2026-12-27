@@ -20,8 +20,8 @@ compatibility: >
   scripts/extract.py (Python 3.10+); without it, name checks are
   marked [unverified].
 metadata:
-  game-version-verified: "1.20.2.0"
-  verified-on: "2026-12-12"
+  game-version-verified: "1.20.2.1"
+  verified-on: "2026-12-27"
 ---
 
 # HOI4 Review Skill
@@ -32,8 +32,8 @@ edits the candidate: fixes belong to `hoi4-modding` (only when the user
 asks to enter the fix lane), and turning a clean candidate into a
 release belongs to `hoi4-release`.
 
-> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.0)
-> on 2026-12-12; claims-register rows not re-passed on 1.20.2.0** —
+> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.1)
+> on 2026-12-27; claims-register rows not re-passed on 1.20.2.1** —
 > the same stamp as the sibling `hoi4-modding` skill (extract counts,
 > `version_diff` +0/-0 and census re-checked; register rows carry over
 > from the last full pass). Re-derive current

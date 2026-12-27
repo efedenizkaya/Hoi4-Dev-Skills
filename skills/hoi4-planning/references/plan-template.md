@@ -1,10 +1,10 @@
 # Plan template — HOI4 mod
 
 Copy this file into the mod's repository (e.g. `docs/PLAN.md`) and fill
-every section. Conventions follow the bundle's planning skill and
-`docs/CONTRIBUTING.md`: checkboxes stay verifiable, every hard claim is
-grounded or marked `[unverified]`, tools are named with exact CLIs, and
-nothing game-derived is committed.
+every section. Conventions follow the bundle's planning skill:
+checkboxes stay verifiable, every hard claim is grounded or marked
+`[unverified]`, tools are named with exact CLIs, and nothing
+game-derived is committed.
 
 ---
 

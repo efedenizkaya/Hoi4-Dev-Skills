@@ -2,8 +2,7 @@
 
 Files: `common/ai_strategy/*.txt` (conditional strategy blocks),
 `common/ai_strategy_plans/*.txt` (named plans grouping strategies),
-`common/ai_templates/*.txt` (unit templates), `common/ai_schemes/`
-(operation schemes).
+and `common/ai_templates/*.txt` (unit templates).
 
 ## Strategy block
 

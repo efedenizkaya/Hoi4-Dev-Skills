@@ -149,17 +149,6 @@ def test_relative_links_resolve():
                 assert (md.parent / path_part).exists(), f"{skill_dir.name}/{md.name}: broken link {target}"
 
 
-# Pre-existing links from inside a skill to repo-root files (docs/,
-# CHANGELOG.md): they resolve in a repository checkout but not in an
-# installed skill dir. Grandfathered here until they are unlinked —
-# remove an entry in the same change that fixes its link.
-_REPO_ROOT_LINK_DEBT = {
-    "hoi4-modding/references/common-directory-index.md:../../../docs/coverage.md",
-    "hoi4-planning/SKILL.md:../../docs/CONTRIBUTING.md",
-    "hoi4-release/SKILL.md:../../CHANGELOG.md",
-}
-
-
 def _levels_outside_skill_root(skill_dir: Path, resolved: Path) -> int:
     """Directory levels ``resolved`` sits above ``skill_dir`` (0 = inside
     the skill, 1 = alongside it, where sibling skills live)."""
@@ -201,9 +190,9 @@ def test_links_within_one_level_of_skill_root():
                 if _levels_outside_skill_root(skill_dir, resolved) > 1:
                     rel = md.relative_to(skill_dir).as_posix()
                     violations.add(f"{skill_dir.name}/{rel}:{path_part}")
-    assert violations - _REPO_ROOT_LINK_DEBT == set(), (
+    assert violations == set(), (
         f"links escaping >1 level above their skill root: "
-        f"{sorted(violations - _REPO_ROOT_LINK_DEBT)}")
+        f"{sorted(violations)}")
 
 
 def test_routing_table_rows_resolve():

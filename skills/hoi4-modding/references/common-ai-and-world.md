@@ -283,7 +283,7 @@ axis = {
 
 **Scope/loading notes:** Faction templates in `common/factions/templates/`. Rules in `common/factions/rules/`. Loaded at game start; faction creation is driven by AI strategy or player action.
 
-**Traps modders hit:** `manifest` must reference a valid `faction_goal_id` defined in `common/faction_goals/` (not in `common/factions/` directly). CLAIM(factions-manifest-reference) `available` and `visible` triggers use `ROOT` = faction leader scope. Joining rules that are too restrictive can prevent AI from forming factions entirely. CLAIM(factions-joining-rules-restrictive) `auto_complete = yes` on continuous goals progress based on ratio of completed/total collection size — mis‑specifying collections breaks progress.
+**Traps modders hit:** `manifest` must reference a valid `faction_goal_id` defined in `common/factions/goals/` (not in `common/factions/` directly). CLAIM(factions-manifest-reference) `available` and `visible` triggers use `ROOT` = faction leader scope. Joining rules that are too restrictive can prevent AI from forming factions entirely. CLAIM(factions-joining-rules-restrictive) `auto_complete = yes` on continuous goals progress based on ratio of completed/total collection size — mis‑specifying collections breaks progress.
 
 ---
 

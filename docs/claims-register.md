@@ -9,18 +9,21 @@ game's own log output, `tool` = behavior of this repo's tools.
 Source/Checked cells carry its own version and date (older rows
 re-verified on 1.19.5.0; rows checked 2026-12-11 measured on the
 1.20.1.0 install; other rows as stamped per row). The bundle's
-1.20.2.0 stamp (SKILL.md `game-version-verified`, README) covers only
-the script-surface re-check on 1.20.2.0 (extract counts 554/601/1132,
-`version_diff 1.20.1.0 -> 1.20.2.0` +0/-0, `common/` census — see
-CHANGELOG 1.7.0), **not** a row-by-row re-pass on 1.20.2.0, except
-rows explicitly stamped 1.20.2.0/2026-12-12. (1.19.4.1 census retained
-under docs/ for comparison.)
+1.20.2.1 stamp (SKILL.md `game-version-verified`, README) covers only
+the script-surface re-check on 1.20.2.1 (holiday hotfix `cd8b`:
+extract counts 554/601/1132, `version_diff 1.20.2.0 -> 1.20.2.1` +0/-0,
+byte-identical `effects.json`/`triggers.json`/`modifiers.json`,
+`common/` census 94/94 matching — see CHANGELOG Unreleased / 1.7.0 /
+1.7.1), **not** a row-by-row re-pass on 1.20.2.1, except rows
+explicitly stamped 1.20.2.x. (1.19.4.1 census retained under docs/ for
+comparison.)
 
-**Unverified rows** are marked `**unverified**` in their Source column:
-the claim is plausible community knowledge that has NOT been checked
-against this game install yet. Treat them as leads, not facts — and send
-a `game update`/verification PR if you can check one. Re-verify rows on every
-game patch; delete rows that no longer hold.
+**Unverified rows** are marked `**unverified**` in their Source column
+or `[unverified]` in their Claim column:
+the claim is plausible community knowledge or a shipped-file lead that
+has NOT been checked in-game yet. Treat them as leads, not facts — and
+send a `game update`/verification PR if you can check one. Re-verify
+rows on every game patch; delete rows that no longer hold.
 
 | ID | Claim | Source | Checked |
 |---|---|---|---|
@@ -73,7 +76,7 @@ game patch; delete rows that no longer hold.
 | loc-file-contract | l_english header, one-space indent, key:version "text", \n, replace/ override dir | game-file vanilla loc files | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | loc-color-codes | §color ... §! inline color codes | game-file vanilla loc text (germany.60.a.tt) | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | loc-objects-doc | [Root.GetNameDef], [From.GetLeader] etc.; getters documented in loc_objects_documentation.md | game-doc loc_objects_documentation.md + vanilla loc | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
-| loc-icon-syntax | Icons are `£token` (optional width `|N`), NOT `@icon!` | game-file vanilla loc (£civ_factory, £resources_strip|5); zero @-icon hits in vanilla english loc | 2026-11-17 |
+| loc-icon-syntax | Icons are `£token` (optional width `\|N`), NOT `@icon!` | game-file vanilla loc (£civ_factory, £resources_strip\|5); zero @-icon hits in vanilla english loc | 2026-11-17 |
 | scripted-loc | scripted_localisation roots at `defined_text = { name = ... }`; text blocks pick by trigger | game-file common/scripted_localisation (header comments) | 2026-11-17 |
 | image-formats | DDS (DXT) standard for UI/event art, TGA for flags/legacy | game-file gfx/ tree extensions | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | flag-sizes | Flags need small/medium/full sizes | game-file gfx/flags folder structure | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
@@ -83,10 +86,10 @@ game patch; delete rows that no longer hold.
 | ai-strategy-types | Type frequency list (role_ratio, unit_ratio, template_prio, alliance, ...) | game-file grep over common/ai_strategy/*.txt | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | ai-plans-game-rules | Plans gate behavior via is_historical_focus_on and has_game_rule | game-file common/ai_strategy_plans/GER_historical_strategy_plan.txt | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | ai-debug-logs | ai.log/ai_trace.log record AI activity | log (logs folder listing) | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
-| tech-files | Technologies in common/technologies; categories in technology_tags; doctrines in *_doctrines | game-file common tree | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
+| tech-files | Technologies in common/technologies; categories in technology_tags; doctrines in common/doctrines/ | game-file common tree (1.20.2.1: `folders/`, `grand_doctrines/`, `subdoctrines/`, `tracks/`) | 2026-12-27 |
 | tech-fields | Tech fields: enable_equipments, enable_equipment_modules, enable_subunits, path/leads_to_tech, research_cost, start_year, folder position, categories, dependencies | game-file common/technologies/infantry.txt | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | set-technology-error | Bad tech name in set_technology logs "Invalid tech" with file:line | log (real error.log lines) | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
-| doctrine-separate | Doctrines are separate trees, not techs | game-file common/land_doctrines presence | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
+| doctrine-separate | Doctrines are separate trees, not techs | game-file common/doctrines/ presence (1.20.2.1) | 2026-12-27 |
 | state-file-fields | State fields: id, name, manpower, state_category, history{owner, victory_points, buildings, add_core_of}, provinces, local_supplies | game-file history/states/10-Poland.txt | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | provinces-from-definition | Province ids come from map/definition.csv; province reassignment ≠ map modding | game-file map/ presence | 2026-10-30 (re-verified 1.19.5.0: counts identical, see docs/data-summaries) |
 | state-uniqueness | State ids unique; duplicate province ownership is a load error | **unverified** (engine behavior; game.log "Loaded N provinces" as check) | not re-checked (unverified) |
@@ -149,7 +152,7 @@ game patch; delete rows that no longer hold.
 | loc-getter-census | [Scope.Getter] frequency list (GetName 289, GetAdjective 241, GetLeader 200, GetNameDef 133, ...) | game-file vanilla english loc census | 2026-11-17 |
 | loc-display-traps | GetName vs GetNameDef (definite form) distinction; character access via GetLeader | game-file vanilla loc usage | 2026-11-17 |
 | sprite-census | SpriteType fields: name/texturefile plus noOfFrames, effectFile, 11-field animation family | game-file interface/*.gfx census (8951 sprites) | 2026-11-17 |
-| sprite-strips | noOfFrames strips pair with £token|frame in loc; whole-strip display = frame/frames mismatch | game-file goals.gfx noOfFrames + £resources_strip|5 usage | 2026-11-17 |
+| sprite-strips | noOfFrames strips pair with £token\|frame in loc; whole-strip display = frame/frames mismatch | game-file goals.gfx noOfFrames + £resources_strip\|5 usage | 2026-11-17 |
 | pc-files | peace_conference layout: categories/, cost_modifiers/, ai_peace/; actions are engine-defined | game-file common/peace_conference tree | 2026-11-17 |
 | pc-scope-contract | ROOT=negotiator, FROM=taker, FROM.FROM=giver, FROM.FROM.FROM=state | game-file cost_modifiers/_documentation.md | 2026-11-17 |
 | pc-multiplied-costs | Active cost modifiers multiply together; doc advises values near 1.0 (0.4-3.0), cost_multiplier > 0 | game-file cost_modifiers/_documentation.md | 2026-11-17 |
@@ -175,7 +178,7 @@ game patch; delete rows that no longer hold.
 | map-warning-first | map/ errors crash at startup with unhelpful logs; game is the only oracle for most of it | **unverified** (community knowledge, high consensus) | 2026-11-17 |
 | map-load-bearing | Load-bearing map files table (definition.csv, provinces.bmp, positions.txt, strategicregions, railways...) | game-file map/ tree | 2026-11-17 |
 | map-risk-tiers | Risk tiers: state reassignment low, region/supply medium, province add high, default.map extreme | **unverified** (community knowledge) | 2026-11-17 |
-| abilities | Unit leader ability fields: name/desc/icon/sound_effect/type (army|navy_leader)/allowed with OWNER | game-file common/abilities sample | 2026-11-17 |
+| abilities | Unit leader ability fields: name/desc/icon/sound_effect/type (army\|navy_leader)/allowed with OWNER | game-file common/abilities sample | 2026-11-17 |
 | agency-upgrades | Agency upgrade: branch block, unique names across branches, frame suffixes, loc via <name>_desc | game-file intelligence_agency_upgrades/_documentation.info | 2026-11-17 |
 | pc-ai-desires-summed | AI peace desires are summed; <= 0 total means the AI skips the action | game-file ai_peace/_documentation.md | 2026-11-17 |
 | pc-ai-desire-percent | ai_desire is a percentage modifier (100 = double), not a weight | game-file ai_peace/_documentation.md | 2026-11-17 |
@@ -222,7 +225,7 @@ game patch; delete rows that no longer hold.
 | map-mode-color-temps | Scripted map-mode layer `color` trigger sets red/blue/green/alpha (+thickness/highlighted) temp variables consumed by the renderer; hardcoded game_map_mode_* types ignore other layer entries | game-doc common/map_modes/documentation.md (1.20.1.0) | 2026-12-11 |
 | ace-name-uniqueness | names/00_names.txt feeds ace generation: name+surname combinations never repeat, callsigns are single-use and optional | game-file common/names/00_names.txt (1.20.1.0, vanilla comments) | 2026-12-11 |
 | operation-name-pools | Operation order names draw per-strategic-region sub-pools first (exhaustion via HISTORICAL_ORDER_NAME_EXHAUSTION define; region 0 = national pool), then first/second from the default pool; prefix required in every pool | game-file common/names/00_names.txt (1.20.1.0, vanilla comments) | 2026-12-11 |
-| script-constant-schema | Constant entries carry a `schema` block (`key`/`any_key` + `data = int|fixed_point|complex`); vanilla ships country_groups/state_groups (country/state arrays) and sp_complexity constants | game-doc common/script_constants/documentation.md + game-file country_groups.txt (1.20.1.0) | 2026-12-11 |
+| script-constant-schema | Constant entries carry a `schema` block (`key`/`any_key` + `data = int\|fixed_point\|complex`); vanilla ships country_groups/state_groups (country/state arrays) and sp_complexity constants | game-doc common/script_constants/documentation.md + game-file country_groups.txt (1.20.1.0) | 2026-12-11 |
 | script-constant-prefix | Script constants are accessed via the `constant:` prefix; only entries documented to support constants can use them | game-doc common/script_constants/documentation.md (1.20.1.0) | 2026-12-11 |
 | constant-reload-caveat | Reloading the script database does NOT propagate constant changes — the script that consumes the constants must be reloaded too | game-doc common/script_constants/documentation.md (1.20.1.0) | 2026-12-11 |
 | script-enums-files | common/script_enums.txt defines `script_enum_<name>` value lists usable where a parameter expects that enum; vanilla notes which equipment stats MIOs honor | game-file common/script_enums.txt (1.20.1.0, vanilla comments) | 2026-12-11 |
@@ -302,7 +305,7 @@ game patch; delete rows that no longer hold.
 | aces-chance-out-of-range | `chance` values outside [0,1] default to 0; no error is logged — modders must verify their range [unverified] | game-file common/aces/00_aces.txt (1.20.1.0) | 2026-12-11 |
 | weather-terrain-additive | weather.txt `terrain_modifiers` values are additive chances applied after the base terrain type is determined, not percentages of the final result | game-file common/weather.txt (1.20.1.0) | 2026-12-11 |
 | weather-temperature-celsius | weather.txt `settings.temperature` values are in °C; negative = cold, positive = hot — do not confuse with the `temperature` block under terrain_modifiers which modifies terrain‑type chances | game-file common/weather.txt (1.20.1.0) | 2026-12-11 |
-| factions-manifest-reference | faction templates `manifest` must reference a valid `faction_goal_id` defined in `common/faction_goals/`; an invalid reference causes the faction manifest to fail silently [unverified] | game-file common/factions/templates/axis.txt (1.20.1.0) | 2026-12-11 |
+| factions-manifest-reference | faction templates `manifest` must reference a valid `faction_goal_id` defined in `common/factions/goals/`; an invalid reference causes the faction manifest to fail silently [unverified] | game-file common/factions/templates/axis.txt (1.20.1.0); path checked in 1.20.2.1 | 2026-12-27 |
 | factions-joining-rules-restrictive | joining_rules that are too restrictive can prevent AI from forming factions entirely; the AI may stay non‑factioned for the entire game [unverified] | game-file common/factions/rules/joining_rules.txt (1.20.1.0) | 2026-12-11 |
 | resources-icon-frame-blank | `icon_frame` values outside the valid atlas range produce a blank icon with no error logged — the ledger entry still exists [unverified] | game-file common/resources/00_resources.txt (1.20.1.0) | 2026-12-11 |
 | timed-activities-equipment-need | timed_activities `equipment_need` uses `>=` check; having exactly the stated amount or more triggers the activity, less postpones it [unverified] | game-file common/timed_activities/00_stage_coup.txt (1.20.1.0) | 2026-12-11 |

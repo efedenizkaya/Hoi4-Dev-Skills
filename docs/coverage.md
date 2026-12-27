@@ -3,7 +3,7 @@
 Honest inventory: every system in the game's `common/` folder (93 vanilla
 entries — 94 observed on the measuring install including the known
 non-vanilla `msgrdk_achievements.json` leftover; re-census 2026-12-12,
-game 1.20.2.0) and whether this skill covers it.
+game 1.20.2.1) and whether this skill covers it.
 `covered` = a reference file grounds it; `partial` = mentioned inside
 another reference; `uncovered` = not documented here yet. This map exists
 so contributors can pick work and users can check before trusting.
@@ -95,14 +95,14 @@ vanilla — see the linked reference):
 `defines` stays partial (blast-radius warning in
 [misc-systems.md](../skills/hoi4-modding/references/misc-systems.md)).
 
-## Uncovered (1.20.2.0 census: 0 systems)
+## Uncovered (1.20.2.1 census: 0 systems)
 
 The former 39 systems with no reference text — counted as the rows tagged
 `gap (script)`, `gap (AI)` or `gap (cos)` in
 [common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md)
 (19 script + 6 AI + 14 cosmetic) — now all have reference text: 22 are
 covered (see the Covered table) and 17 are partial (see above). No
-`common/` system from the 1.20.2.0 census remains uncovered; 0 systems are
+`common/` system from the 1.20.2.1 census remains uncovered; 0 systems are
 left. The index of every entry, covered or not, lives in
 [common-directory-index.md](../skills/hoi4-modding/references/common-directory-index.md).
 
@@ -123,11 +123,22 @@ Non-`common` surfaces are not part of this census and remain as before:
 | `tools/extract.py` | game docs → JSON |
 | `tools/validate.py` | lint + silent-failure rules |
 | `tools/error_triage.py` | log classify/diff |
+| `tools/doctor.py` | one-shot health report + 0–100 score |
 | `tools/find.py` | identifier index |
-| `tools/version_diff.py` | patch migration diff |
+| `tools/chain_map.py` | event firing graph + dangling targets |
+| `tools/focus_map.py` | focus graph analysis + HTML preview |
 | `tools/override_audit.py` | vanilla shadow inventory |
 | `tools/loc_report.py` | multi-language coverage |
-| `tools/new_mod.py` | mod skeleton |
+| `tools/loc_sync.py` | translation stub generator (`zz_sync_l_<lang>.yml`) |
+| `tools/stale_check.py` | verified vs installed game version check |
+| `tools/version_diff.py` | patch migration diff |
+| `tools/compat.py` | cross-mod conflict report |
+| `tools/architect.py` | project memory + consistency checker |
+| `tools/playtest.py` | structured in-game test definitions + log grading |
+| `tools/balance_lab.py` | static per-country strength snapshot |
+| `tools/new_mod.py` | mod skeleton generator |
+| `tools/run_evals.py` | eval harness + kit `--self-test` |
+| `tools/pdx_doc_parser.py` | parser for game `documentation/*.md` files |
 
 Repository-checkout paths are shown (`tools/`); the installed skill ships
 the same implementations under `skills/hoi4-modding/scripts/`.

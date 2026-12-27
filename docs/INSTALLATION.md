@@ -2,8 +2,10 @@
 
 ## What you get
 
-- **The skill** — `skills/hoi4-modding/`: knowledge for your AI agent
-  (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Copilot, ZCode…).
+- **The skills bundle** — every directory under `skills/` (`hoi4-modding`,
+  `hoi4-ideation`, `hoi4-planning`, `hoi4-review`, `hoi4-release`):
+  knowledge for your AI agent (Claude Code, Codex, Cursor, Gemini CLI,
+  OpenCode, Copilot, ZCode…).
 - **The tools** — `tools/`: the verification loop the skill instructs the
   agent to use (`extract.py`, `validate.py`, `error_triage.py`). They run
   from this repository checkout with Python 3.10+, no dependencies.
@@ -26,9 +28,9 @@ cd Hoi4-Dev-Skills
 ./install.sh
 ```
 
-The script copies `skills/hoi4-modding/` into every agent skills directory
-it finds under your home dir (`.claude/skills`, `.agents/skills`,
-`.codex/skills`, `.cursor/skills`, `.gemini/skills`,
+The script copies every skill directory under `skills/` into every agent
+skills directory it finds under your home dir (`.claude/skills`,
+`.agents/skills`, `.codex/skills`, `.cursor/skills`, `.gemini/skills`,
 `.config/opencode/skills`, `.copilot/skills`). Re-run it after `git pull`
 to update. Target one agent with `--agent claude` (install.sh) or
 `-Agent claude` (install.ps1), or anywhere with `--dest <dir>` (install.sh)
@@ -53,18 +55,18 @@ Platform notes (researched 2026-10-31):
 
 ## Option B: install into one project
 
-Copy (or link) the skill into the project so teammates get it via git.
-First refuse symlink escapes — no shipped skill needs a symlink, and
+Copy (or link) the skills bundle into the project so teammates get it via
+git. First refuse symlink escapes — no shipped skill needs a symlink, and
 `cp -R` must never dereference one into committed file contents:
 
 ```bash
-test -z "$(find /path/to/Hoi4-Dev-Skills/skills/hoi4-modding -type l -print -quit)" \
+test -z "$(find /path/to/Hoi4-Dev-Skills/skills -type l -print -quit)" \
   || { echo "error: symlink found in source skill tree — refusing to copy" >&2; exit 1; }
 mkdir -p .agents/skills
-cp -R /path/to/Hoi4-Dev-Skills/skills/hoi4-modding .agents/skills/
+cp -R /path/to/Hoi4-Dev-Skills/skills/* .agents/skills/
 ```
 
-Commit it — the skill is data, not code that could diverge.
+Commit it — the skills are data, not code that could diverge.
 
 ## Codex / one-line install
 

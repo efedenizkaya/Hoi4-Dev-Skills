@@ -2,7 +2,7 @@
 
 Navigational map of every entry in the game's `common/` folder — what it
 holds and where this skill covers it. File counts measured on a real
-**1.20.2.0** install (2026-12-12): each count is the files under that
+**1.20.2.1** install (2026-12-27): each count is the files under that
 `common/` entry, recursive (93 vanilla entries; 94 observed on the
 measuring install including the known non-vanilla
 `msgrdk_achievements.json` leftover, counted only as a known
@@ -15,10 +15,9 @@ are one-line orientation only — apart from that marked census count,
 this index makes no independent claim; behavioral claims live in the
 linked references and the claims register.
 
-Coverage matches [docs/coverage.md](../../../docs/coverage.md): entries
-formerly tagged `gap (script)`, `gap (AI)` or `gap (cos)` now point at
-their references (`(partial)` where coverage is orientation-only). No
-`common/` entry remains in a gap tier.
+Coverage: entries formerly tagged `gap (script)`, `gap (AI)` or
+`gap (cos)` now point at their references (`(partial)` where coverage
+is orientation-only). No `common/` entry remains in a gap tier.
 
 | Entry | Files | Holds | Covered by |
 |---|---|---|---|
@@ -52,7 +51,7 @@ their references (`(partial)` where coverage is orientation-only). No
 | `decisions/` | 147 | decisions, missions and categories | decisions.md |
 | `defines/` | 3 | engine-tuning Lua (NDefines) — blast radius | misc-systems.md (warning) |
 | `difficulty_settings/` | 1 | custom-difficulty per-country toggles | small-systems.md |
-| `doctrines/` | 27 | air/naval doctrine trees | tech-tree.md |
+| `doctrines/` | 27 | land/air/naval/special-forces doctrine trees | tech-tree.md |
 | `dynamic_modifiers/` | 12 | reusable named modifier stacks | ideas-and-modifiers.md |
 | `equipment_groups/` | 2 | equipment archetypes grouping | mio.md, units-and-equipment.md |
 | `event_modifiers.txt` | 1 | event-applied modifier templates | common-script-systems-a.md (partial) |

@@ -65,7 +65,7 @@ set_politics = { ruling_party = neutrality ... }
 ## Country tags
 
 `common/country_tags/*.txt` (`TAG = "00_country_name_key"`); new tags need
-common/country_colors + `gfx/flags` set + a country history file to exist
+a `common/countries/colors.txt` entry + `gfx/flags` set + a country history file to exist
 in-game. Tags are three letters (with digits allowed for rebels like
 `00_` prefixed tags via `00_XXX` pattern — check vanilla
 `common/country_tags/00_countries.txt` format before adding).
@@ -74,9 +74,9 @@ CLAIM(country-tags-file)
 ## Defining a new country — checklist
 
 1. `common/country_tags/`: `MYC = "MYC_country_name"` (loc key).
-2. `common/country_colors/`: map color entry.
-3. `gfx/flags/MYC.tga` (+ medium/small), `gfx/flag_output/` builds cosmetic
-   variants.
+2. `common/countries/colors.txt`: map color entry.
+3. `gfx/flags/MYC.tga` (+ `medium/` and `small/` subfolders for
+   smaller flag sizes).
 4. `history/countries/MYC - My Country.txt`: capital, state ownership in
    the relevant state files, OOB or none.
 5. Localisation for the name key.
@@ -85,6 +85,6 @@ CLAIM(country-tags-file)
 
 ## Strategic regions & supply
 
-`map/strategicregions_*.csv`, supply nodes and railways (NSB+) live in
-`map/` CSVs — treat as map modding: backup first, changes are
+`map/strategicregions/`, supply nodes and railways (NSB+) live under
+`map/` — treat as map modding: backup first, changes are
 hard-to-diagnose in error.log. CLAIM(map-csv-risk)

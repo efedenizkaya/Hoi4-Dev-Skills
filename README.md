@@ -4,10 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > **Status: usable.** Skill + tools: script surface re-verified against
-> HOI4 **1.20+** (currently 1.20.2.0 — extract counts, `version_diff` +0/-0,
-> census; see CHANGELOG 1.7.0/1.7.1); claims-register rows carry over from
-> the last full pass (1.19.5.0/1.20.1.0 per-row stamps), not a full
-> 1.20.2.0 re-pass.
+> HOI4 **1.20+** (currently 1.20.2.1 — holiday hotfix `cd8b`: extract
+> counts 554/601/1132, `version_diff 1.20.2.0 -> 1.20.2.1` +0/-0,
+> `common/` census 94/94; see CHANGELOG Unreleased / 1.7.0 / 1.7.1);
+> claims-register rows carry over from the last full pass
+> (1.19.5.0/1.20.1.0 per-row stamps), not a full 1.20.2.1 re-pass.
 > See the [changelog](CHANGELOG.md).
 
 Verified, game-derived **bundle of Agent Skills** and tooling for
@@ -124,12 +125,12 @@ Install details and agent support tiers:
 | `tools/pdx_doc_parser.py` | parser for the game's machine-generated `documentation/*.md` files (used by `extract.py`) |
 
 Python 3.10+, stdlib only — default CI runs entirely on GitHub-hosted
-runners via `.github/workflows/ci.yml`: pytest on Python 3.10 + 3.12 and
-ruff + skill frontmatter checks on 3.14, on every push and PR. The
-maintainer's self-hosted Windows runner (Python 3.14, real HOI4 install,
-PowerShell smoke tests, eval self-test) is an **opt-in leg**, triggered
-manually with `workflow_dispatch` only — it is never required for a push
-or PR to go green. Details:
+runners via `.github/workflows/ci.yml`: pytest + eval self-test on
+Python 3.10 + 3.12 and ruff + skill frontmatter checks on 3.14, on
+every push and PR. The maintainer's self-hosted Windows runner
+(Python 3.14, real HOI4 install, PowerShell smoke tests) is an **opt-in
+leg**, triggered manually with `workflow_dispatch` only — it is never
+required for a push or PR to go green. Details:
 [docs/setup-game-data.md](docs/setup-game-data.md).
 
 An optional read-only MCP server over these same tools now exists —

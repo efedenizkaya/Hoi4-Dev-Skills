@@ -20,8 +20,8 @@ compatibility: >
   extracted data set from scripts/extract.py (Python 3.10+); without it,
   name checks in the plan are marked [unverified].
 metadata:
-  game-version-verified: "1.20.2.0"
-  verified-on: "2026-12-12"
+  game-version-verified: "1.20.2.1"
+  verified-on: "2026-12-27"
 ---
 
 # HOI4 Planning Skill
@@ -33,8 +33,8 @@ milestone, and a risk list written down before code exists. This skill
 writes plans, not mod code — implementation belongs to `hoi4-modding`,
 and finding/sharpening the concept belongs to `hoi4-ideation`.
 
-> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.0)
-> on 2026-12-12; claims-register rows not re-passed on 1.20.2.0** —
+> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.1)
+> on 2026-12-27; claims-register rows not re-passed on 1.20.2.1** —
 > the same stamp as the sibling `hoi4-modding` skill (extract counts,
 > `version_diff` +0/-0 and census re-checked; register rows carry over
 > from the last full pass). Re-derive current
@@ -142,14 +142,15 @@ answer for a pure-data milestone, an invalid one for runtime behaviour.
 | Patch drift | name the `extracted/<version>` the plan was checked against; a new patch re-runs `scripts/version_diff.py` (sibling version-migration reference) |
 | ID collisions | namespace/id prefix stated up front; check with `scripts/find.py --duplicates` against vanilla and any companion mods |
 
-## Plan conventions (this repository)
+## Plan conventions
 
-Per [docs/CONTRIBUTING.md](../../docs/CONTRIBUTING.md): checkbox
-milestones that stay verifiable, every hard claim grounded (a source
-or `[unverified]`), tools named with their exact CLI, and nothing
-game-derived committed. A plan that asserts an effect exists must say
-where it was checked (`extracted/<version>/effects.json` or
-`find.py --record`), not "probably exists".
+Conventions (stated inline here, so this skill works installed
+without the repository): checkbox milestones that stay verifiable,
+every hard claim grounded (a source or `[unverified]`), tools named
+with their exact CLI, and nothing game-derived committed. A plan that
+asserts an effect exists must say where it was checked
+(`extracted/<version>/effects.json` or `find.py --record`), not
+"probably exists".
 
 ## Plan template
 
@@ -176,7 +177,7 @@ shape:
 | Copy-ready checkbox plan template | [references/plan-template.md](references/plan-template.md) |
 | Folder map, descriptor pair, load-order/override rules | [../hoi4-modding/references/mod-structure.md](../hoi4-modding/references/mod-structure.md) |
 | Evidence lanes and the verification loop | [../hoi4-modding/SKILL.md](../hoi4-modding/SKILL.md) |
-| Repo plan/claim conventions | `docs/CONTRIBUTING.md` in a repository checkout |
+| Plan/claim conventions | `Plan conventions` section above (stated inline) |
 | The concept this plan builds | sibling skill: [../hoi4-ideation/SKILL.md](../hoi4-ideation/SKILL.md) |
 | Writing the code the plan describes | sibling skill: [../hoi4-modding/SKILL.md](../hoi4-modding/SKILL.md) |
 | Trust boundaries for untrusted concept/mod/log content | [../hoi4-modding/references/agent-safety.md](../hoi4-modding/references/agent-safety.md) |

@@ -2,7 +2,8 @@
 
 Files: `common/technologies/*.txt` (`technologies = { ... }` wrapper),
 categories in `common/technology_tags/`, doctrine trees in
-`common/land_doctrines/` (and `naval_doctrines`, `air_doctrines`).
+`common/doctrines/` (`folders/`, `grand_doctrines/`, `subdoctrines/`,
+`tracks/`).
 
 CLAIM(tech-files)
 

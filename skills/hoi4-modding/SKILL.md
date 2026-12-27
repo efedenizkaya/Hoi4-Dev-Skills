@@ -3,7 +3,7 @@ name: hoi4-modding
 description: >
   Verified Hearts of Iron IV modding knowledge for writing, reviewing and
   debugging HOI4 mod code, for the HOI4 1.20+ line (script surface
-  re-verified against 1.20.2.0; claims-register rows carried over —
+  re-verified against 1.20.2.1; claims-register rows carried over —
   see stamp below). Use for ANY task involving HOI4 mods or Paradox
   script: events, national focus trees, decisions, ideas and modifiers,
   national spirits, characters, MIOs, tech trees, scripted GUIs, variables,
@@ -22,8 +22,8 @@ compatibility: >
   works from embedded knowledge but marks exhaustive lists as potentially
   stale.
 metadata:
-  game-version-verified: "1.20.2.0"
-  verified-on: "2026-12-12"
+  game-version-verified: "1.20.2.1"
+  verified-on: "2026-12-27"
 ---
 
 # HOI4 Modding Skill
@@ -34,14 +34,14 @@ mods. Grounded in the game's own machine-generated documentation
 through the game's own error log — not through memory, not through wiki
 scrapes.
 
-> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.0)
-> on 2026-12-12** — extract counts (554 effects / 601 triggers /
-> 1132 modifiers), `version_diff 1.20.1.0 -> 1.20.2.0` +0/-0, and the
+> **Script surface re-verified against HOI4 1.20+ (currently 1.20.2.1)
+> on 2026-12-27** — extract counts (554 effects / 601 triggers /
+> 1132 modifiers), `version_diff 1.20.2.0 -> 1.20.2.1` +0/-0, and the
 > `common/` census were re-checked; the claims-register rows were
-> **not** re-passed on 1.20.2.0 and carry over from the last full pass
-> (per-row 1.19.5.0 / 1.20.1.0 stamps — see `docs/claims-register.md`
-> header and CHANGELOG 1.7.0). (1.19.4.1 + 1.19.5.0 + 1.20.0.0 +
-> 1.20.1.0 + 1.20.2.0 data retained under extracted/ for version_diff
+> **not** re-passed on 1.20.2.1 and carry over from the last full pass
+> (per-row 1.19.5.0 / 1.20.1.0 / 1.20.2.0 stamps — see `docs/claims-register.md`
+> header and CHANGELOG). (1.19.4.1 + 1.19.5.0 + 1.20.0.0 +
+> 1.20.1.0 + 1.20.2.0 + 1.20.2.1 data retained under extracted/ for version_diff
 > comparisons).
 > The game changes every patch; this stamp goes stale by design. Re-derive
 > current data instead of trusting it:
@@ -175,6 +175,7 @@ Read only what the task needs:
 | Structured in-game playtest (definitions + evidence evaluation) | `scripts/playtest.py run --tests <playtests.json>` then `scripts/playtest.py evaluate --tests <playtests.json> --baseline <baseline.log> --after <after.log>` — user launches, tool grades CLAIM(playtest-tool) |
 | Project memory: scenario, countries, characters, timeline, relations + consistency check | `scripts/architect.py init --name "<Mod Name>" --project <file.json>`, then `add-country`/`add-character`/`add-timeline`/`add-content`/`add-relation ... --project <file.json>`, and `check --project <file.json>` CLAIM(architect-tool) |
 | Cross-mod conflict report (id collisions, shared shadows, loc fights) | `scripts/compat.py --mod <a> --mod <b> [...]` CLAIM(compat-lab) |
+| Balance/outlier scan across mod content (ideas, modifiers, focuses, decisions) | `scripts/balance_lab.py --mod <dir> [--json] [--out out.json]` |
 | Missing texture files referenced by mod .gfx | validator rule `missing-texture-file` (game-dir aware) |
 | Is my skill stale for this game install? | `scripts/stale_check.py` |
 | Official description + scopes for one effect/trigger/modifier | `scripts/find.py --record <name> --data extracted/<version>` |
@@ -206,9 +207,10 @@ exist, offer to run the extractor before answering from memory.
   is the exhaustive list; semantics come from the references.
 - Runtime behavior cannot be tested without the user launching the game;
   never simulate that evidence.
-- `docs/coverage.md` tracks exactly which of the game's `common/` systems
-  are covered and which are deferred (map/ deep-editing, sound/music,
-  tutorial, peace AI scoring details).
+- Coverage of the game's `common/` systems (covered / `(partial)` per
+  entry, deferred areas such as map/ deep-editing, sound/music,
+  tutorial, peace AI scoring details) is stated per-entry in
+  [references/common-directory-index.md](references/common-directory-index.md).
 
 ## Tool paths: bundled vs repository checkout
 

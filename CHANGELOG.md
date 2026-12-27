@@ -1,5 +1,41 @@
 # Changelog
 
+## [Unreleased]
+
+- **HOI4 1.20.2.1 ("Operation Postern", checksum `cd8b`) script-surface
+  sync:** holiday hotfix (2 MP fixes + 1 special-project facility crash).
+  Re-extracted `extracted/1.20.2.1/` and counts-only
+  `docs/data-summaries/1.20.2.1.json`: `version_diff 1.20.2.0 -> 1.20.2.1`
+  reports **+0/-0** (554 effects, 601 triggers, 1132 modifiers; raw JSONs
+  byte-identical), `common/` census 94/94 matching, `events/*.txt`
+  129/129 declaring `add_namespace`. Updated version stamps (`SKILL.md`
+  frontmatters, `metadata.json`, `README.md`, `docs/coverage.md`,
+  `docs/tutorial.md`) without rewriting per-row claims-register stamps
+  that were not individually re-checked.
+- **Audit fixes (game paths, references, docs, MCP, evals, CI):**
+  - Fixed stale vanilla paths in references and `docs/claims-register.md`
+    (`common/faction_goals/` → `common/factions/goals/`,
+    `common/land_doctrines/` → `common/doctrines/`, removed non-existent
+    `common/ai_schemes/` and `gfx/flag_output/`,
+    `common/country_colors/` → `common/countries/colors.txt`,
+    `map/strategicregions_*.csv` → `map/strategicregions/`, updated
+    `common/doctrines/` description).
+  - Escaped 4 unescaped `|` characters in `docs/claims-register.md`
+    table cells (`loc-icon-syntax`, `sprite-strips`, `abilities`,
+    `script-constant-schema`), clarified `unverified` marker placement,
+    and updated `CHANGELOG 1.7.0/1.7.1` cross-reference.
+  - Synced `docs/coverage.md` tooling table (8 → 19 tools), updated
+    `docs/INSTALLATION.md` for the 5-skill bundle, and aligned
+    `CONTRIBUTING.md` with `docs/CONTRIBUTING.md` (structure tree,
+    `ruff` + `stale_check.py`, `**unverified**` wording).
+  - Added `balance_lab.py` to `skills/hoi4-modding/SKILL.md` routing,
+    passed `game_dir`/`data_dir` through MCP `doctor()` and reused
+    `stale_check` logic in `mcp-server/hoi4_mcp.py`, expanded
+    `evals/task-evals.json` to all 6 kits, updated Cursor/Cline adapters
+    and `prompts/review-mod-pr.md`, and added eval `--self-test` to
+    Linux CI.
+- Package version remains **1.7.1**.
+
 ## 1.7.1 — claims honesty fixes (1.20.2.0 stamps qualified) (2026-12-12)
 
 - **Version stamps qualified** (all five SKILL.md files + README

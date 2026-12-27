@@ -28,11 +28,11 @@ python tools/extract.py
 Expected output:
 
 ```
-game version : 1.20.1.0
+game version : 1.20.2.1
 effects      : 554
 triggers     : 601
 modifiers    : 1132 across 19 scopes
-written to   : extracted\1.20.1.0
+written to   : extracted\1.20.2.1
 ```
 
 If the game was not found, set `HOI4_GAME_DIR` to the install folder

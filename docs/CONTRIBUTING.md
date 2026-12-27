@@ -14,7 +14,8 @@ game behavior (a field name, a limit, a "this does X"), it carries a
 - `tool` — this repo's tooling (tests count)
 
 "Someone on a forum said so" is not a source. If a claim cannot be
-grounded yet, mark the row honestly (`verify on use`) instead of dropping
+grounded yet, mark the row honestly (`**unverified**` in `Source`, or
+`[unverified]` in `Claim` for shipped-file leads) instead of dropping
 the marker.
 
 ## Development setup
@@ -24,15 +25,18 @@ git clone https://github.com/efedenizkaya/Hoi4-Dev-Skills.git
 cd Hoi4-Dev-Skills
 pip install -r requirements-dev.txt
 python -m pytest            # full suite; installs must stay green
+python -m ruff check tools skills/hoi4-modding/scripts mcp-server tests
+python tools/stale_check.py # check verified vs installed game version
 ```
 
 Structure:
 
 ```
-skills/hoi4-modding/   # the skill (router + references + kits) — docs, keep < limits
-tools/                 # stdlib Python CLIs (extract, validate, triage) — TDD
+skills/                # 5 Agent Skills (hoi4-modding, ideation, planning, review, release)
+tools/                 # 19 stdlib Python CLIs (extract, validate, doctor, error_triage, find, …)
+mcp-server/            # optional read-only MCP server over the same tools
 tests/                 # pytest; fixtures are synthetic, never game files
-docs/                  # setup, claims register, tutorial
+docs/                  # setup, claims register, coverage, tutorial, MCP
 ```
 
 House rules:
@@ -65,11 +69,12 @@ House rules:
    Describe: what changed, which claims were (re)verified and against
    which game version.
 
-CI runs on GitHub-hosted runners for every push and PR: the suite on
-Linux (Python 3.10 + 3.12) plus ruff and skill frontmatter validation.
-The Windows / real-game leg (PowerShell + POSIX install smoke tests, eval
-self-test) is self-hosted and `workflow_dispatch`-only — an explicit
-opt-in that never gates a PR. A red CI means the PR waits.
+CI runs on GitHub-hosted runners for every push and PR: the suite and
+eval self-test on Linux (Python 3.10 + 3.12) plus ruff and skill
+frontmatter validation. The Windows / real-game leg (PowerShell + POSIX
+install smoke tests, real HOI4 install) is self-hosted and
+`workflow_dispatch`-only — an explicit opt-in that never gates a PR.
+A red CI means the PR waits.
 
 ## Reporting game-version drift
 
