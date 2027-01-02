@@ -92,3 +92,29 @@ def test_duplicate_loc_key(tmp_path):
     findings = validate_mod(tmp_path)
     hits = [f for f in findings if f.rule == "duplicate-loc-key"]
     assert len(hits) == 1
+
+
+def test_duplicate_focus_id_keeps_first_entry(tmp_path):
+    (tmp_path / "common" / "national_focus").mkdir(parents=True)
+    (tmp_path / "common" / "national_focus" / "tree.txt").write_text(
+        "focus_tree = {\n"
+        "\tfocus = {\n"
+        "\t\tid = dup_focus\n"
+        "\t\tx = 1\n"
+        "\t\ty = 0\n"
+        "\t\tprerequisite = { focus = missing_from_first }\n"
+        "\t}\n"
+        "\tfocus = {\n"
+        "\t\tid = dup_focus\n"
+        "\t\tx = 5\n"
+        "\t\ty = 0\n"
+        "\t}\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    findings = validate_mod(tmp_path)
+    dups = [f for f in findings if f.rule == "duplicate-focus-id"]
+    prereqs = [f for f in findings if f.rule == "missing-focus-prerequisite"]
+    assert len(dups) == 1
+    assert len(prereqs) == 1
+    assert "missing_from_first" in prereqs[0].message

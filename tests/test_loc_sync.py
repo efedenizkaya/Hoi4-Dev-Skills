@@ -131,3 +131,11 @@ def test_symlinked_stub_refused(tmp_path):
     rc = main(["--mod", str(mod), "--lang", "german"])
     assert rc == 2
     assert outside.read_bytes() == b""
+
+
+def test_rejects_empty_or_comma_only_lang(tmp_path, capsys):
+    mod = _mod(tmp_path)
+    assert main(["--mod", str(mod), "--lang", ",,,"]) == 2
+    assert "at least one language" in capsys.readouterr().err
+    assert main(["--mod", str(mod), "--lang", ""]) == 2
+    assert "at least one language" in capsys.readouterr().err

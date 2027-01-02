@@ -51,9 +51,17 @@ def main(argv: list[str] | None = None) -> int:
         print("error: could not locate a HOI4 install (set --game-dir)", file=sys.stderr)
         return 2
 
-    installed = json.loads(
-        (game_dir / "launcher-settings.json").read_text(encoding="utf-8-sig")
-    ).get("rawVersion", "?")
+    settings = game_dir / "launcher-settings.json"
+    if settings.stat().st_size > 1024 * 1024:
+        print(f"error: launcher-settings.json too large: {settings}", file=sys.stderr)
+        return 2
+    try:
+        installed = json.loads(
+            settings.read_text(encoding="utf-8-sig")
+        ).get("rawVersion", "?")
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: could not parse {settings}: {exc}", file=sys.stderr)
+        return 2
     verified = _verified_version() or "?"
 
     if installed == verified:

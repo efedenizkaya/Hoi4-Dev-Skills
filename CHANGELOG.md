@@ -1,5 +1,62 @@
 # Changelog
 
+## 1.7.3 — Audit fixes, decision-placement rule, Windows CI & DX polish (2027-01-02)
+
+- **Core validator & indexer (`validate.py`, `find.py`):**
+  - Implemented `common/ideas/**/*.txt` indexing in `find.py` (enabling
+    `find.py --kind idea`, duplicate-idea detection in `doctor.py`, and
+    cross-mod idea collision detection in `compat.py`).
+  - Allowed uppercase/mixed-case identifiers (`[A-Za-z0-9_]+`) in
+    `_index_depth1_names()` and `_TOP_LEVEL_STMT_RE` so standard HOI4
+    character tokens (e.g. `GER_...`, `USA_...`) are not dropped.
+  - Added conservative `decision-outside-category` (`warning`) rule in
+    `validate.py` and updated `examples/broken-cases.md` +
+    `tests/fixtures/broken/decision-outside-category/expected.json`.
+  - Masked comments/strings in `_check_descriptor()` (`replace_path`)
+    and `_check_unused_event_loc()` (token-boundary matching instead of
+    raw substring checks).
+  - Preserved the first entry when duplicate focus IDs occur in
+    `_collect_focuses()`.
+- **Tooling & MCP fixes:**
+  - Switched regression gating in `error_triage.py` and `playtest.py`
+    from net class deltas to per-group positive deltas (preventing
+    zero-net swaps from masking new regressions); added `--net-only` for
+    legacy behavior.
+  - Fixed `chain_map.py --namespace` crash when `from` is `None`.
+  - Fixed `focus_map.py` iterative DFS cycle-detection iterator bug,
+    preserved duplicate focus ID records, and computed SVG dimensions
+    dynamically from focus grid bounds.
+  - Fixed `balance_lab.py` `_latest_block()` so state `buildings` reads
+    the base 1936 block instead of nested dated blocks (e.g. `1939.1.1`).
+  - Added `event-after-death` check to `architect.py`.
+  - Hardened `doctor.py` and `mcp-server/hoi4_mcp.py` path validation,
+    `loc_sync.py` empty `--lang` rejection (exit 2), `stale_check.py`
+    size cap / `JSONDecodeError` handling, and `run_evals.py` relative
+    `mod_dir` resolution.
+- **Docs, skills, installers & CI:**
+  - Split `references/cosmetic-and-ui-systems.md` (399 lines) into
+    `cosmetic-and-ui-systems.md` and `cosmetic-and-ui-systems-b.md`,
+    updating routing in `SKILL.md`, `docs/coverage.md`, and
+    `common-directory-index.md`.
+  - Added `loc_report.py` to `skills/hoi4-modding/SKILL.md`, historical
+    banner to `docs/design.md`, trust-boundary notes to
+    `prompts/add-event-chain.md` and `prompts/create-focus-branch.md`,
+    and updated stale `Unreleased` prose in `README.md` and
+    `docs/claims-register.md`.
+  - Appended static `extracted/1.20.2.1` `validate.py` check entries
+    (2027-01-02; `--game-dir` not re-run, `native_game_tested: false`)
+    to all 6 kit `verification.json` files.
+  - Hardened `install.sh` and `install.ps1` (`[ordered]@{}`,
+    `version`/`gameVersion` in `.hoi4-installer.json`,
+    `installed (foreign)` detection, `--agent`/`-Agent` validation on
+    list and uninstall); updated both installer smoke tests to check all
+    5 skills dynamically.
+  - Added GitHub-hosted `test-windows` job (`windows-latest`) and kit
+    `verification.json` JSON validation to `.github/workflows/ci.yml`,
+    expanded `test_versions_consistent` in `tests/test_scaffold.py`,
+    added `stale_check.py` to PR template, `*.cmd text eol=crlf` to
+    `.gitattributes`, and `*.zip` to `.gitignore`.
+
 ## 1.7.2 — HOI4 1.20.2.1 sync & audit fixes (2026-12-27)
 
 - **HOI4 1.20.2.1 ("Operation Postern", checksum `cd8b`) script-surface

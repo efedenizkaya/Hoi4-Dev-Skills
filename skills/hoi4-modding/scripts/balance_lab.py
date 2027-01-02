@@ -45,12 +45,21 @@ except ImportError:
 BUILDING_KEYS = ("industrial_complex", "arms_factory", "dockyard")
 
 
-def _latest_block(body: str, header_re: re.Pattern) -> str | None:
+def _latest_block(body: str, header_re: re.Pattern, *, top_level_only: bool = False) -> str | None:
     """Content of the LAST matching `header = { ... }` block (later blocks
-    override earlier ones in HOI4 history files)."""
+    override earlier ones in HOI4 history files). When top_level_only is True,
+    nested blocks (e.g. dated `1939.1.1 = { buildings = { ... } }`) are skipped
+    so the base 1936 snapshot is selected."""
     last = None
     match = _brace_match(body)
+    depth = 0
+    pos = 0
     for m in header_re.finditer(body):
+        if top_level_only:
+            depth += body.count("{", pos, m.start()) - body.count("}", pos, m.start())
+            pos = m.start()
+            if depth != 0:
+                continue
         end = _extract_block(body, m.end() - 1, match)
         last = body[m.end():end]
     return last
@@ -77,7 +86,7 @@ def _scan_states(root: Path) -> dict[str, dict]:
             continue
         tag = owner_m.group(1)
         buildings = {}
-        b_m = _latest_block(body, _BUILDINGS_RE)
+        b_m = _latest_block(body, _BUILDINGS_RE, top_level_only=True)
         if b_m:
             for key in BUILDING_KEYS:
                 bm = re.search(rf"\b{key}\s*=\s*(\d+)", b_m)

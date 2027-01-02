@@ -159,3 +159,17 @@ def test_check_undefined_content_dependency(tmp_path):
     report = json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))
     rules = [f["rule"] for f in report["findings"]]
     assert "undefined-dependency" in rules
+
+
+def test_check_event_after_death(tmp_path, capsys):
+    proj = _init(tmp_path)
+    main(["add-character", "old_leader", "--project", str(proj),
+          "--name", "Old Leader", "--country", "GER",
+          "--born", "1870.1.1", "--died", "1930.5.1"])
+    main(["add-timeline", "--project", str(proj), "--date", "1936.1.1",
+          "--title", "Too late", "--participants", "old_leader"])
+    rc = main(["check", "--project", str(proj)])
+    assert rc == 1
+    out = capsys.readouterr().out
+    assert "[event-after-death]" in out
+    assert "1930.5.1" in out and "1936.1.1" in out

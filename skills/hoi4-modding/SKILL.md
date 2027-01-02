@@ -159,7 +159,8 @@ Read only what the task needs:
 | Common script systems A: triggered/event modifiers, scripted diplomacy, resistance/compliance, tag aliases, tech sharing | [references/common-script-systems-a.md](references/common-script-systems-a.md) |
 | Common script systems B: scorers, MTTH, operation phases/tokens, strategic locations, scientist traits, acclimatation | [references/common-script-systems-b.md](references/common-script-systems-b.md) |
 | AI and world systems: ai_areas, ai_equipment, ai_faction_theaters, ai_navy, attitudes, personalities, aces, weather, factions, resources, timed activities | [references/common-ai-and-world.md](references/common-ai-and-world.md) |
-| Cosmetic/UI systems: frontend, profile backgrounds/pictures, collections, ribbons, unit medals, focus inlays, region colors, alerts, achievements, dynamic tokens | [references/cosmetic-and-ui-systems.md](references/cosmetic-and-ui-systems.md) |
+| Cosmetic/UI systems (part A): frontend, profile backgrounds/pictures, collections, ribbons, unit medals, focus inlays | [references/cosmetic-and-ui-systems.md](references/cosmetic-and-ui-systems.md) |
+| Cosmetic/UI systems (part B): unit tags, generation, region colors, graphical culture types, alerts, achievements, dynamic tokens | [references/cosmetic-and-ui-systems-b.md](references/cosmetic-and-ui-systems-b.md) |
 | Custom UIs (scripted GUIs, .gui windows) | [references/scripted-gui.md](references/scripted-gui.md) |
 | Units, battalions, equipment, division designer | [references/units-and-equipment.md](references/units-and-equipment.md) |
 | Balance of Power (BoP) | [references/balance-of-power.md](references/balance-of-power.md) |
@@ -181,6 +182,7 @@ Read only what the task needs:
 | Official description + scopes for one effect/trigger/modifier | `scripts/find.py --record <name> --data extracted/<version>` |
 | Which events fire which (chain graph, dangling targets) | `scripts/chain_map.py <mod_dir> --show-undefined` CLAIM(chain-map) |
 | Focus tree graph: unreachable, cycles, critical path, HTML preview | `scripts/focus_map.py <mod_dir> [--html out.html]` CLAIM(focus-map-tool) |
+| Localisation coverage report (english keys missing from other languages) | `scripts/loc_report.py --mod <dir> [--json]` |
 | Generate translation stubs for missing loc keys | `scripts/loc_sync.py --mod <dir> --lang german[,french]` — writes only `zz_sync_l_<lang>.yml` |
 | Start a new event from a template | [assets/kits/event-kit/](assets/kits/event-kit/MANIFEST) |
 | Start a new decision from a template | [assets/kits/decision-kit/](assets/kits/decision-kit/MANIFEST) |

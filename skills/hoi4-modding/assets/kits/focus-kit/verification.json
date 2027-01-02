@@ -13,6 +13,10 @@
     {
       "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/focus-kit --data extracted/1.20.1.0 --game-dir <install>",
       "result": "0 errors, 1 warning (unknown-idea-reference: mymod_rearm_idea placeholder) \u2014 focus rules (prereq/bidirectional ME/overlap) + sprite names vs real game gfx + loc BOM; tree selection matches vanilla factor=0 pattern"
+    },
+    {
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/focus-kit --data extracted/1.20.2.1",
+      "result": "0 errors, 1 warning (unknown-idea-reference: mymod_rearm_idea placeholder) (static check against extracted 1.20.2.1 DB on 2027-01-02; --game-dir not re-run)"
     }
   ],
   "native_game_tested": false,

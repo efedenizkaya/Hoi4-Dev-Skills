@@ -133,3 +133,17 @@ def test_server_registers_tools(srv):
     assert {"validate_mod", "doctor", "find_identifier", "event_chain_map",
             "loc_coverage", "vanilla_overrides", "triage_error_log",
             "staleness_check"} <= names
+
+
+def test_missing_game_or_data_dir_returns_error(srv, tmp_path):
+    missing = str(tmp_path / "does_not_exist")
+    for raw in (
+        srv.validate_mod(str(MINI), data_dir=missing),
+        srv.validate_mod(str(MINI), game_dir=missing),
+        srv.doctor(str(MINI), data_dir=missing),
+        srv.doctor(str(MINI), game_dir=missing),
+        srv.find_identifier("ger_test", str(MINI), game_dir=missing),
+    ):
+        data = json.loads(raw)
+        assert isinstance(data, dict)
+        assert "not found" in data["error"]

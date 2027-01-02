@@ -84,13 +84,13 @@ vanilla — see the linked reference):
 | `ribbons/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
 | `unit_medals/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
 | `focus_inlay_windows/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
-| `unit_tags/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
-| `generation/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
-| `region_colors.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
-| `graphicalculturetype.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
-| `alerts.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
-| `achievements.txt` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
-| `synchronized_dynamic_tokens/` | [cosmetic-and-ui-systems.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems.md) |
+| `unit_tags/` | [cosmetic-and-ui-systems-b.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems-b.md) |
+| `generation/` | [cosmetic-and-ui-systems-b.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems-b.md) |
+| `region_colors.txt` | [cosmetic-and-ui-systems-b.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems-b.md) |
+| `graphicalculturetype.txt` | [cosmetic-and-ui-systems-b.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems-b.md) |
+| `alerts.txt` | [cosmetic-and-ui-systems-b.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems-b.md) |
+| `achievements.txt` | [cosmetic-and-ui-systems-b.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems-b.md) |
+| `synchronized_dynamic_tokens/` | [cosmetic-and-ui-systems-b.md](../skills/hoi4-modding/references/cosmetic-and-ui-systems-b.md) |
 
 `defines` stays partial (blast-radius warning in
 [misc-systems.md](../skills/hoi4-modding/references/misc-systems.md)).

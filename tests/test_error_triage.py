@@ -110,3 +110,20 @@ def test_oversize_log_is_bounded_error(tmp_path, monkeypatch, capsys):
     rc = main([str(log)])
     assert rc == 2
     assert "too large" in capsys.readouterr().err
+
+
+def test_group_level_regression_gate_catches_zero_net_class(tmp_path):
+    """Fixing one loc error while introducing a different loc error has net
+    class delta 0 — default gate must still exit 1, --net-only exits 0."""
+    before = tmp_path / "before.log"
+    after = tmp_path / "after.log"
+    before.write_text(
+        "[10:00:00][x.cpp:1]: localisation key missing: mod.old.a\n",
+        encoding="utf-8",
+    )
+    after.write_text(
+        "[10:00:00][x.cpp:1]: localisation key missing: mod.new.a\n",
+        encoding="utf-8",
+    )
+    assert main([str(after), "--against", str(before)]) == 1
+    assert main([str(after), "--against", str(before), "--net-only"]) == 0

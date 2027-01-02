@@ -95,7 +95,14 @@ def _collect_focuses(mod_dir: Path) -> list[dict]:
 
 def build_graph(mod_dir: Path) -> dict:
     focuses = _collect_focuses(mod_dir)
-    by_id = {f["id"]: f for f in focuses}
+    by_id: dict[str, dict] = {}
+    duplicate_ids: list[dict] = []
+    for f in focuses:
+        fid = f["id"]
+        if fid in by_id:
+            duplicate_ids.append({"id": fid, "file": f["file"], "line": f["line"]})
+        else:
+            by_id[fid] = f
     edges = []
     broken_refs = []
     for f in focuses:
@@ -142,7 +149,7 @@ def build_graph(mod_dir: Path) -> dict:
                 path.append(node)
                 on_path.add(node)
             advanced = False
-            for nxt in sorted(adj.get(node, ())):
+            for nxt in it:
                 if state.get(nxt) == 1 and nxt in on_path:
                     cyc = path[path.index(nxt):]
                     cycles.append(cyc)
@@ -157,6 +164,7 @@ def build_graph(mod_dir: Path) -> dict:
                 stack.pop()
                 done = path.pop()
                 on_path.discard(done)
+                state[done] = 2
 
     # critical path: longest chain by cost over the REACHABLE part
     # (unreachable focuses cannot be completed in game). Computed with
@@ -217,6 +225,7 @@ def build_graph(mod_dir: Path) -> dict:
         "unreachable": [{"id": fid, "file": by_id[fid]["file"],
                          "line": by_id[fid]["line"]} for fid in unreachable],
         "cycles": cycles,
+        "duplicate_ids": duplicate_ids,
         "critical_path": critical_path,
         "critical_path_points": critical_points,
         "critical_path_days": critical_points * FOCUS_POINT_DAYS,
@@ -248,21 +257,25 @@ def _html(graph: dict, mod_dir: Path) -> str:
                 f'stroke="#7f8c8d" marker-end="url(#arrow)"/>')
     cp = " → ".join(graph["critical_path"]) or "(none)"
     unreach_ids = ", ".join(u["id"] for u in graph["unreachable"]) or "none"
+    xs = [int(f["x"]) for f in graph["focuses"] if f["x"] is not None]
+    ys = [int(f["y"]) for f in graph["focuses"] if f["y"] is not None]
+    svg_w = max(max(xs, default=0) * 120 + 160, 400)
+    svg_h = max(max(ys, default=0) * 80 + 100, 300)
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Focus map — {html.escape(mod_dir.name)}</title>
 <style>
 body {{ font-family: monospace; background: #1b1b1b; color: #ddd; }}
 .focus {{ position: absolute; width: 100px; border: 2px solid; padding: 4px;
   background: #2c3e50; font-size: 11px; }}
-svg {{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; }}
-.wrap {{ position: relative; height: 600px; }}
+svg {{ position: absolute; left: 0; top: 0; width: {svg_w}px; height: {svg_h}px; }}
+.wrap {{ position: relative; width: {svg_w}px; height: {svg_h}px; }}
 </style></head><body>
 <h1>Focus map — {html.escape(mod_dir.name)}</h1>
 <p>critical path: {html.escape(cp)} — {graph['critical_path_points']} pts
 ({graph['critical_path_days']} days)</p>
 <p>unreachable: {html.escape(unreach_ids)}</p>
 <p>cycles: {len(graph['cycles'])} · broken prereq refs: {len(graph['broken_refs'])}</p>
-<svg width="1400" height="600"><defs><marker id="arrow" markerWidth="8"
+<svg width="{svg_w}" height="{svg_h}"><defs><marker id="arrow" markerWidth="8"
 markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6"
 fill="#7f8c8d"/></marker></defs>{''.join(lines)}</svg>
 <div class="wrap">{''.join(boxes)}</div>

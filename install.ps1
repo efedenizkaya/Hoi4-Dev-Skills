@@ -1,4 +1,4 @@
-# Install every skill in this bundle (every directory under skills/) into
+﻿# Install every skill in this bundle (every directory under skills/) into
 # AI agent skill directories (Windows).
 # One stored copy (this repo) is copied out to each agent; re-run to update.
 #
@@ -35,7 +35,7 @@ if ($skillDirs.Count -eq 0) {
     exit 2
 }
 
-$agents = @{
+$agents = [ordered]@{
     claude    = ".claude\skills"
     zcode     = ".agents\skills"
     codex     = ".codex\skills"
@@ -46,6 +46,26 @@ $agents = @{
 }
 
 $MANIFEST_NAME = ".hoi4-installer.json"
+
+$bundleVersion = ""
+$gameVersion = ""
+$metaPath = Join-Path $root "metadata.json"
+if (Test-Path $metaPath) {
+    try {
+        $meta = Get-Content -Raw -Path $metaPath -Encoding UTF8 | ConvertFrom-Json
+        if ($meta.version) { $bundleVersion = [string]$meta.version }
+        if ($meta.gameVersion) { $gameVersion = [string]$meta.gameVersion }
+    } catch {
+        # Leave metadata stamps empty if metadata.json cannot be parsed
+    }
+}
+
+function Assert-KnownAgent {
+    if ($Agent -ne "" -and -not $agents.Contains($Agent)) {
+        [Console]::Error.WriteLine("error: unknown agent '$Agent' (known: $($agents.Keys -join ', '))")
+        exit 2
+    }
+}
 
 function Assert-NoReparsePoint {
     param([string]$Src)
@@ -104,8 +124,14 @@ function Install-One {
     }
     New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
     Copy-Item -Recurse -Force $skillSrc $target
+    $manifest = [ordered]@{
+        tool         = "hoi4-dev-skills installer"
+        installed_at = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+    }
+    if ($bundleVersion -ne "") { $manifest["version"] = $bundleVersion }
+    if ($gameVersion -ne "") { $manifest["gameVersion"] = $gameVersion }
     Set-Content -Path (Join-Path $target $MANIFEST_NAME) `
-        -Value ('{"tool": "hoi4-dev-skills installer", "installed_at": "' + [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") + '"}')
+        -Value ($manifest | ConvertTo-Json -Compress) -Encoding UTF8
     Write-Output "installed: $target"
 }
 
@@ -119,10 +145,16 @@ function Install-To {
 function List-Agents {
     param([string]$Base)
     foreach ($entry in $agents.GetEnumerator()) {
+        if ($Agent -ne "" -and $entry.Key -ne $Agent) { continue }
         foreach ($skillDir in $skillDirs) {
             $skillName = $skillDir.Name
-            $state = if (Test-Path (Join-Path $Base "$($entry.Value)\$skillName")) { "installed" } else { "not installed" }
-            Write-Output ("{0,-10} {1,-30} {2}" -f $entry.Key, (Join-Path $Base "$($entry.Value)\$skillName"), $state)
+            $target = Join-Path $Base "$($entry.Value)\$skillName"
+            if (Test-Path $target) {
+                $state = if (Test-InstallerOwned $target) { "installed" } else { "installed (foreign)" }
+            } else {
+                $state = "not installed"
+            }
+            Write-Output ("{0,-10} {1,-30} {2}" -f $entry.Key, $target, $state)
         }
     }
 }
@@ -152,6 +184,8 @@ function Uninstall-All {
     }
     if ($removed -eq 0) { Write-Output "nothing to uninstall under $Base" }
 }
+
+Assert-KnownAgent
 
 if ($Mode -eq "list") {
     List-Agents $HomeDir

@@ -14,6 +14,7 @@
 - [ ] `python -m pytest` green locally
 - [ ] `ruff check tools skills/hoi4-modding/scripts mcp-server tests` clean
 - [ ] `python tools/run_evals.py --evals evals/task-evals.json --self-test` green
+- [ ] `python tools/stale_check.py` clean
 - [ ] No game-derived content or personal paths committed
 - [ ] claims-register.md rows added/updated for every CLAIM marker touched
 - [ ] Reference file line limits respected (references < 400, SKILL.md < 500)

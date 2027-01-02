@@ -72,3 +72,20 @@ def test_score_punishes_errors(tmp_path):
 
     assert score_clean == 100
     assert score_dirty < score_clean
+
+
+def test_doctor_validates_game_dir_data_dir_and_out_parent(tmp_path, capsys):
+    mod = _clean_mod(tmp_path)
+    bad_game = tmp_path / "no_game"
+    bad_game.mkdir()
+    assert main(["--mod", str(mod), "--game-dir", str(bad_game)]) == 2
+    assert "launcher-settings.json" in capsys.readouterr().err
+
+    bad_data = tmp_path / "no_data"
+    bad_data.mkdir()
+    assert main(["--mod", str(mod), "--no-game", "--data", str(bad_data)]) == 2
+    assert "effects.json" in capsys.readouterr().err
+
+    missing_parent = tmp_path / "nonexistent" / "report.json"
+    assert main(["--mod", str(mod), "--no-game", "--out", str(missing_parent)]) == 2
+    assert "output directory does not exist" in capsys.readouterr().err

@@ -80,6 +80,87 @@ def _index_focuses(path: Path, masked: str, out: dict[str, list]) -> None:
             out.setdefault(id_m.group(1), []).append((rel, line))
 
 
+_IDEA_FIELD_NAMES = frozenset({
+    "modifier", "picture", "name", "desc", "allowed", "available", "visible",
+    "cancel", "on_add", "on_remove", "research_bonus", "equipment_bonus",
+    "targeted_modifier", "removal_cost", "cost", "level", "default",
+    "ai_will_do", "traits", "rule", "do_effect", "allowed_civil_war",
+    "can_be_removed", "cancel_if_invalid", "allowed_to_remove",
+})
+_BLOCK_STMT_RE = re.compile(r"([{}])|(?m:^[ \t]*)([A-Za-z_][\w.]*)\s*=\s*(\{)?")
+
+
+def _index_ideas(path: Path, masked: str, out: dict[str, list]) -> None:
+    """Index idea tokens from common/ideas/**/*.txt.
+
+    Handles three layouts seen in vanilla and mods:
+    - `ideas = { <category> = { <idea> = { ... } } }` (vanilla wrapper)
+    - `<category> = { <idea> = { ... } }` (no outer `ideas` block)
+    - `<idea> = { modifier = ... }` (flat idea block)
+    """
+    rel = str(path)
+    match = _brace_match(masked)
+    depth = 0
+    wrapper_blocks: list[tuple[int, int]] = []
+    top_blocks: list[tuple[str, int, int, int]] = []
+
+    for m in _BLOCK_STMT_RE.finditer(masked):
+        brace = m.group(1)
+        if brace:
+            depth += 1 if brace == "{" else -1
+            continue
+        is_block = bool(m.group(3))
+        if depth == 0 and is_block:
+            name = m.group(2)
+            open_idx = m.end() - 1
+            close_idx = _extract_block(masked, open_idx, match)
+            line = masked.count("\n", 0, m.start()) + 1
+            if name == "ideas":
+                wrapper_blocks.append((open_idx, close_idx))
+            else:
+                top_blocks.append((name, line, open_idx, close_idx))
+        if is_block:
+            depth += 1
+
+    if wrapper_blocks:
+        for open_idx, close_idx in wrapper_blocks:
+            body = masked[open_idx + 1:close_idx]
+            inner_depth = 0
+            for m in _BLOCK_STMT_RE.finditer(body):
+                brace = m.group(1)
+                if brace:
+                    inner_depth += 1 if brace == "{" else -1
+                    continue
+                if inner_depth == 1:
+                    line = masked.count("\n", 0, open_idx + 1 + m.start()) + 1
+                    out.setdefault(m.group(2), []).append((rel, line))
+                if m.group(3):
+                    inner_depth += 1
+        return
+
+    for name, line, open_idx, close_idx in top_blocks:
+        body = masked[open_idx + 1:close_idx]
+        inner_depth = 0
+        direct_keys: list[tuple[str, int, bool]] = []
+        for m in _BLOCK_STMT_RE.finditer(body):
+            brace = m.group(1)
+            if brace:
+                inner_depth += 1 if brace == "{" else -1
+                continue
+            is_blk = bool(m.group(3))
+            if inner_depth == 0:
+                key_line = masked.count("\n", 0, open_idx + 1 + m.start()) + 1
+                direct_keys.append((m.group(2), key_line, is_blk))
+            if is_blk:
+                inner_depth += 1
+        if any(k in _IDEA_FIELD_NAMES for k, _ln, _blk in direct_keys):
+            out.setdefault(name, []).append((rel, line))
+        else:
+            for k, key_line, is_blk in direct_keys:
+                if is_blk:
+                    out.setdefault(k, []).append((rel, key_line))
+
+
 def _index_depth1_names(path: Path, masked: str, out: dict[str, list],
                         under: str | None = None) -> None:
     """Names at depth 0 of the file, or — when `under` is given — depth 1
@@ -94,7 +175,7 @@ def _index_depth1_names(path: Path, masked: str, out: dict[str, list],
         wrapper_start_line = masked.count("\n", 0, m.start()) + 1
         end = _extract_block(masked, m.end() - 1)
         masked = masked[m.end():end]
-    stmt_re = re.compile(r"([{}])|(?m:^[ 	]*)([a-z0-9_]+)(?=\s*=)")
+    stmt_re = re.compile(r"([{}])|(?m:^[ \t]*)([A-Za-z0-9_]+)(?=\s*=)")
     depth = 0
     for m in stmt_re.finditer(masked):
         if m.group(1):
@@ -127,6 +208,8 @@ def index_mod(mod_dir: Path, game_dir: Path | None = None) -> dict[str, dict[str
             _index_events(path, mask_comments_and_strings(_read(path)), index["event"])
         for path in _scan_files(root, "common/national_focus/**/*.txt"):
             _index_focuses(path, mask_comments_and_strings(_read(path)), index["focus"])
+        for path in _scan_files(root, "common/ideas/**/*.txt"):
+            _index_ideas(path, mask_comments_and_strings(_read(path)), index["idea"])
         for path in _scan_files(root, "common/scripted_effects/**/*.txt"):
             for name, line in _top_level_names(path):
                 index["scripted_effect"].setdefault(name, []).append((str(path), line))

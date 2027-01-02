@@ -422,20 +422,22 @@ def _collect_focuses(
                 "file": rel,
                 "line": masked.count("\n", 0, m.end() + id_m.start()) + 1,
             }
-            if fid in focuses and findings is not None:
-                findings.append(
-                    Finding(
-                        severity="error",
-                        rule="duplicate-focus-id",
-                        file=rel,
-                        line=entry["line"],
-                        message=(
-                            f"{fid}: focus id already defined at "
-                            f"{focuses[fid]['file']}:{focuses[fid]['line']}"
-                        ),
+            if fid in focuses:
+                if findings is not None:
+                    findings.append(
+                        Finding(
+                            severity="error",
+                            rule="duplicate-focus-id",
+                            file=rel,
+                            line=entry["line"],
+                            message=(
+                                f"{fid}: focus id already defined at "
+                                f"{focuses[fid]['file']}:{focuses[fid]['line']}"
+                            ),
+                        )
                     )
-                )
-            focuses[fid] = entry
+            else:
+                focuses[fid] = entry
     return focuses
 
 
@@ -520,7 +522,7 @@ _SCRIPT_GLOB_EFFECT_CONTEXT = [
 _HAS_COMPLETED_FOCUS_RE = re.compile(r"\bhas_completed_focus\s*=\s*([\w.\-]+)")
 
 
-_TOP_LEVEL_STMT_RE = re.compile(r"([{}])|^[ 	]*([a-z0-9_]+)\s*=", re.M)
+_TOP_LEVEL_STMT_RE = re.compile(r"([{}])|^[ \t]*([A-Za-z0-9_]+)\s*=", re.M)
 
 
 def _top_level_names(path: Path) -> list[tuple[str, int]]:
@@ -919,7 +921,10 @@ def _check_descriptor(mod_dir: Path, findings: list[Finding]) -> None:
     compatibility decision the user must confirm."""
     for path in _scan_files(mod_dir, "*.mod"):
         text = _read(path)
+        masked = mask_comments_and_strings(text)
         for m in _REPLACE_PATH_RE.finditer(text):
+            if masked[m.start():m.start() + len("replace_path")] != "replace_path":
+                continue
             findings.append(
                 Finding(
                     severity="warning",
@@ -1001,19 +1006,25 @@ def _check_reference_targets(
                 )
 
 
+_EVENT_LOC_TOKEN_RE = re.compile(
+    r"(?<![\w.\-])([A-Za-z0-9_]+\.\d+(?:\.[A-Za-z0-9_]+)?)(?![\w.\-])"
+)
+
+
 def _check_unused_event_loc(mod_dir: Path, findings: list[Finding]) -> None:
     """Event-pattern loc keys (ns.N[.letter]) referenced nowhere in the
     mod's events are leftovers. Dynamic-key construction makes general
     unused-loc detection unreliable, so this stays scoped to event keys."""
-    script = "\n".join(
-        _read(p) for p in _scan_files(mod_dir, "events/**/*.txt")
-    )
+    used_tokens: set[str] = set()
+    for p in _scan_files(mod_dir, "events/**/*.txt"):
+        masked = mask_comments_and_strings(_read(p))
+        used_tokens.update(_EVENT_LOC_TOKEN_RE.findall(masked))
     for path in _scan_files(mod_dir, "localisation/**/*.yml"):
         text = _read_bytes_capped(path).decode("utf-8-sig", errors="replace")
         rel = str(path.relative_to(mod_dir))
         for m in _LOC_KEY_RE.finditer(text):
             key = m.group(1)
-            if _EVENT_LOC_KEY_RE.match(key) and key not in script:
+            if _EVENT_LOC_KEY_RE.match(key) and key not in used_tokens:
                 findings.append(
                     Finding(
                         severity="warning",
@@ -1024,6 +1035,87 @@ def _check_unused_event_loc(mod_dir: Path, findings: list[Finding]) -> None:
                                 "event file",
                     )
                 )
+
+
+_DECISION_FIELD_NAMES = frozenset({
+    "icon", "visible", "available", "allowed", "activation",
+    "days_mission_timeout", "is_good", "cost", "days_remove", "days_re_enable",
+    "fire_only_once", "cancel_if_not_visible", "cancel_trigger",
+    "cancel_effect", "complete_effect", "remove_effect", "timeout_effect",
+    "select_effect", "remove_trigger", "modifier", "targeted_modifier",
+    "target_root_trigger", "target_trigger", "targets", "target_array",
+    "target_non_existing", "ai_will_do", "highlight_states", "on_map_mode",
+    "custom_cost_trigger", "custom_cost_text", "fixed_random_seed",
+    "war_with_on_complete", "war_with_on_remove", "war_with_on_timeout",
+    "state_target", "priority", "selectable_mission", "days_remove_trigger",
+})
+_DECISION_STRONG_FIELDS = frozenset({
+    "icon", "cost", "days_remove", "days_re_enable", "fire_only_once",
+    "complete_effect", "remove_effect", "timeout_effect", "activation",
+    "days_mission_timeout", "is_good", "cancel_if_not_visible", "visible",
+    "available", "ai_will_do",
+})
+_DECISION_STMT_RE = re.compile(r"([{}])|(?m:^[ \t]*)([A-Za-z0-9_]+)\s*=\s*(\{)?")
+
+
+def _check_decision_placement(mod_dir: Path, findings: list[Finding]) -> None:
+    """Warn when a decision block appears directly at top level inside
+    common/decisions/**/*.txt instead of inside a category container.
+    Category definition files under common/decisions/categories/ are skipped.
+    Conservative: only warns when a top-level block has strong decision fields
+    and contains no nested non-field block (which would indicate a category)."""
+    for path in _scan_files(mod_dir, "common/decisions/**/*.txt"):
+        if "categories" in path.parts:
+            continue
+        masked = mask_comments_and_strings(_read(path))
+        match = _brace_match(masked)
+        rel = str(path.relative_to(mod_dir))
+        depth = 0
+        for m in _DECISION_STMT_RE.finditer(masked):
+            brace = m.group(1)
+            if brace:
+                depth += 1 if brace == "{" else -1
+                continue
+            is_block = bool(m.group(3))
+            if depth == 0 and is_block:
+                name = m.group(2)
+                open_idx = m.end() - 1
+                close_idx = _extract_block(masked, open_idx, match)
+                body = masked[open_idx + 1:close_idx]
+                inner_depth = 0
+                direct_keys: set[str] = set()
+                has_nested_non_field_block = False
+                for im in _DECISION_STMT_RE.finditer(body):
+                    ibrace = im.group(1)
+                    if ibrace:
+                        inner_depth += 1 if ibrace == "{" else -1
+                        continue
+                    inner_is_block = bool(im.group(3))
+                    if inner_depth == 0:
+                        key = im.group(2)
+                        direct_keys.add(key)
+                        if inner_is_block and key not in _DECISION_FIELD_NAMES:
+                            has_nested_non_field_block = True
+                    if inner_is_block:
+                        inner_depth += 1
+                if (
+                    not has_nested_non_field_block
+                    and (direct_keys & _DECISION_STRONG_FIELDS)
+                ):
+                    findings.append(
+                        Finding(
+                            severity="warning",
+                            rule="decision-outside-category",
+                            file=rel,
+                            line=masked.count("\n", 0, m.start()) + 1,
+                            message=(
+                                f"{name}: decision block appears at top level "
+                                "outside any category container"
+                            ),
+                        )
+                    )
+            if is_block:
+                depth += 1
 
 
 def _check_periodic_hooks(mod_dir: Path, findings: list[Finding]) -> None:
@@ -1127,6 +1219,7 @@ def validate_mod(
     _check_event_namespaces(mod_dir, findings)
     _check_loc_hygiene(mod_dir, findings)
     _check_descriptor(mod_dir, findings)
+    _check_decision_placement(mod_dir, findings)
     _check_periodic_hooks(mod_dir, findings)
     _check_unused_event_loc(mod_dir, findings)
     if data_dir is not None:

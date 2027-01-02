@@ -77,6 +77,33 @@ done
 
 MANIFEST_NAME=".hoi4-installer.json"
 
+read_meta_field() {
+  local field="$1"
+  [[ -f "metadata.json" ]] || return 0
+  sed -n "s/.*\"${field}\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" metadata.json | head -n 1
+}
+
+BUNDLE_VERSION="$(read_meta_field version || true)"
+GAME_VERSION="$(read_meta_field gameVersion || true)"
+
+is_known_agent() {
+  local want="$1"
+  local entry name
+  for entry in "${AGENTS[@]}"; do
+    name="${entry%%:*}"
+    [[ "$name" == "$want" ]] && return 0
+  done
+  return 1
+}
+
+validate_agent() {
+  [[ -z "$WANT_AGENT" ]] && return 0
+  if ! is_known_agent "$WANT_AGENT"; then
+    echo "error: unknown agent '$WANT_AGENT' (known: ${AGENTS[*]%%:*})" >&2
+    exit 2
+  fi
+}
+
 reject_escaping_links() {
   # No shipped skill needs a symlink: refuse any symlinked skill root or
   # symlink inside the source tree before copying, so cp -R can never
@@ -132,8 +159,13 @@ install_one() {
   fi
   mkdir -p "$target_dir"
   cp -R "$skill_src" "$target"
-  printf '{"tool": "hoi4-dev-skills installer", "installed_at": "%s"}\n' \
-    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$target/$MANIFEST_NAME"
+  local ts manifest
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  manifest="{\"tool\": \"hoi4-dev-skills installer\", \"installed_at\": \"${ts}\""
+  [[ -n "$BUNDLE_VERSION" ]] && manifest="${manifest}, \"version\": \"${BUNDLE_VERSION}\""
+  [[ -n "$GAME_VERSION" ]] && manifest="${manifest}, \"gameVersion\": \"${GAME_VERSION}\""
+  manifest="${manifest}}"
+  printf '%s\n' "$manifest" > "$target/$MANIFEST_NAME"
   echo "installed: $target"
 }
 
@@ -147,13 +179,24 @@ install_to() {
 
 list_agents() {
   local base="${1:-${HOME:?}}"
-  local i
+  local i target
   for entry in "${AGENTS[@]}"; do
     name="${entry%%:*}"; dir="${entry#*:}"
+    if [[ -n "$WANT_AGENT" && "$name" != "$WANT_AGENT" ]]; then
+      continue
+    fi
     for i in "${!SKILL_NAMES[@]}"; do
-      state="not installed"
-      [[ -d "$base/$dir/${SKILL_NAMES[$i]}" ]] && state="installed"
-      printf '%-10s %-30s %s\n' "$name" "$base/$dir/${SKILL_NAMES[$i]}" "$state"
+      target="$base/$dir/${SKILL_NAMES[$i]}"
+      if [[ -d "$target" ]]; then
+        if is_owned_by_installer "$target"; then
+          state="installed"
+        else
+          state="installed (foreign)"
+        fi
+      else
+        state="not installed"
+      fi
+      printf '%-10s %-30s %s\n' "$name" "$target" "$state"
     done
   done
 }
@@ -187,6 +230,8 @@ uninstall_all() {
   done
   [[ "$removed" -eq 1 ]] || echo "nothing to uninstall under $base"
 }
+
+validate_agent
 
 if [[ "$MODE" == "list" ]]; then
   list_agents "${HOME_OVERRIDE:-${HOME:-}}"

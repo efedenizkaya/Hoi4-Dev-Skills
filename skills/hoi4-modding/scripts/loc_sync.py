@@ -114,6 +114,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     langs = [lang.strip() for lang in args.lang.split(",") if lang.strip()]
+    if not langs:
+        print("error: --lang must specify at least one language", file=sys.stderr)
+        return 2
     for lang in langs:
         # a language is a folder NAME, never a path — validating here keeps
         # every write inside the mod's localisation tree

@@ -91,3 +91,27 @@ def test_results_file_written(tmp_path):
           str(FIX / "error_before.log"), "--results", str(out)])
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data[0]["pass"] is True
+
+
+def test_evaluate_catches_zero_net_class_group_regression(tmp_path):
+    before = tmp_path / "before.log"
+    after = tmp_path / "after.log"
+    before.write_text(
+        "[10:00:00][x.cpp:1]: localisation key missing: mod.old.a\n",
+        encoding="utf-8",
+    )
+    after.write_text(
+        "[10:00:00][x.cpp:1]: localisation key missing: mod.new.a\n",
+        encoding="utf-8",
+    )
+    p = _write_tests(tmp_path, [
+        {"id": "masked", "mod_dir": str(MINI),
+         "expect": {"max_new_errors": 0}}])
+    out = tmp_path / "results.json"
+    rc = main(["evaluate", "--tests", str(p), "--id", "masked",
+               "--baseline", str(before), "--after", str(after),
+               "--results", str(out)])
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert rc == 1
+    assert data[0]["pass"] is False
+    assert data[0]["new_errors"] == 1

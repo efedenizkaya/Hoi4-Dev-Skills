@@ -6,7 +6,7 @@
 > **Status: usable.** Skill + tools: script surface re-verified against
 > HOI4 **1.20+** (currently 1.20.2.1 — holiday hotfix `cd8b`: extract
 > counts 554/601/1132, `version_diff 1.20.2.0 -> 1.20.2.1` +0/-0,
-> `common/` census 94/94; see CHANGELOG Unreleased / 1.7.0 / 1.7.1);
+> `common/` census 94/94; see CHANGELOG 1.7.2 / 1.7.0 / 1.7.1);
 > claims-register rows carry over from the last full pass
 > (1.19.5.0/1.20.1.0 per-row stamps), not a full 1.20.2.1 re-pass.
 > See the [changelog](CHANGELOG.md).

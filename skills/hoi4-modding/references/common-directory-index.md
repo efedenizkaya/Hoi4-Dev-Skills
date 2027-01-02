@@ -24,7 +24,7 @@ is orientation-only). No `common/` entry remains in a gap tier.
 | `abilities/` | 6 | unit-leader ability definitions | characters.md |
 | `acclimatation.txt` | 1 | weather-adaptation training tiers for units | common-script-systems-b.md |
 | `aces/` | 1 | air ace definitions | common-ai-and-world.md |
-| `achievements.txt` | 1 | Steam achievement triggers | cosmetic-and-ui-systems.md (partial) |
+| `achievements.txt` | 1 | Steam achievement triggers | cosmetic-and-ui-systems-b.md (partial) |
 | `ai_areas/` | 1 | AI naval/area prioritization | common-ai-and-world.md |
 | `ai_attitudes.txt` | 1 | how AI weighs attitudes between countries | common-ai-and-world.md |
 | `ai_equipment/` | 23 | AI equipment production priorities | common-ai-and-world.md |
@@ -35,7 +35,7 @@ is orientation-only). No `common/` entry remains in a gap tier.
 | `ai_strategy/` | 51 | country AI strategies (role, research, production) | ai-strategy.md |
 | `ai_strategy_plans/` | 130 | concrete AI area plans feeding strategies | ai-strategy.md |
 | `ai_templates/` | 16 | AI division-template construction rules | ai-strategy.md |
-| `alerts.txt` | 1 | on-screen alert definitions | cosmetic-and-ui-systems.md (partial) |
+| `alerts.txt` | 1 | on-screen alert definitions | cosmetic-and-ui-systems-b.md (partial) |
 | `autonomous_states/` | 21 | autonomy levels (puppet, dominion, ...) | misc-systems.md |
 | `bookmarks/` | 2 | title-screen scenario cards | small-systems.md |
 | `bop/` | 10 | Balance of Power definitions | balance-of-power.md |
@@ -59,8 +59,8 @@ is orientation-only). No `common/` entry remains in a gap tier.
 | `focus_inlay_windows/` | 7 | focus-tree inlay UI windows | cosmetic-and-ui-systems.md (partial) |
 | `frontend/` | 1 | main-menu/front-end definitions | cosmetic-and-ui-systems.md (partial) |
 | `game_rules/` | 1 | game-setup rule options | small-systems.md |
-| `generation/` | 1 | name/asset generation rules | cosmetic-and-ui-systems.md (partial) |
-| `graphicalculturetype.txt` | 1 | graphical culture typing | cosmetic-and-ui-systems.md (partial) |
+| `generation/` | 1 | name/asset generation rules | cosmetic-and-ui-systems-b.md (partial) |
+| `graphicalculturetype.txt` | 1 | graphical culture typing | cosmetic-and-ui-systems-b.md (partial) |
 | `idea_tags/` | 1 | idea slot categories and ledger | ideas-and-modifiers.md |
 | `ideas/` | 214 | national spirits, laws, designers, advisors | ideas-and-modifiers.md |
 | `ideologies/` | 1 | ideology families and sub-types | small-systems.md |
@@ -85,7 +85,7 @@ is orientation-only). No `common/` entry remains in a gap tier.
 | `profile_backgrounds/` | 1 | profile UI backgrounds | cosmetic-and-ui-systems.md (partial) |
 | `profile_pictures/` | 1 | profile UI pictures | cosmetic-and-ui-systems.md (partial) |
 | `raids/` | 10 | raid definitions (air/naval/land strikes) | raids.md |
-| `region_colors.txt` | 1 | strategic-region map colors | cosmetic-and-ui-systems.md (partial) |
+| `region_colors.txt` | 1 | strategic-region map colors | cosmetic-and-ui-systems-b.md (partial) |
 | `resistance_activity/` | 1 | occupation resistance behavior | common-script-systems-a.md |
 | `resistance_compliance_modifiers/` | 2 | compliance-tier modifiers | common-script-systems-a.md |
 | `resources/` | 2 | strategic resource definitions | common-ai-and-world.md |
@@ -102,7 +102,7 @@ is orientation-only). No `common/` entry remains in a gap tier.
 | `special_projects/` | 17 | research facilities and projects | special-projects.md |
 | `state_category/` | 13 | state categories and their modifiers | map-states-and-history.md |
 | `strategic_locations/` | 2 | naval strategic locations | common-script-systems-b.md |
-| `synchronized_dynamic_tokens/` | 1 | synced dynamic text tokens | cosmetic-and-ui-systems.md (partial) |
+| `synchronized_dynamic_tokens/` | 1 | synced dynamic text tokens | cosmetic-and-ui-systems-b.md (partial) |
 | `technologies/` | 13 | land/air/naval technology trees | tech-tree.md |
 | `technology_sharing/` | 11 | faction technology sharing rules | common-script-systems-a.md |
 | `technology_tags/` | 1 | technology category tags | tech-tree.md |
@@ -111,7 +111,7 @@ is orientation-only). No `common/` entry remains in a gap tier.
 | `triggered_modifiers.txt` | 1 | condition-applied static modifiers | common-script-systems-a.md (partial) |
 | `unit_leader/` | 13 | unit-leader traits and assignment rules | characters.md, units-and-equipment.md |
 | `unit_medals/` | 1 | unit-level medals | cosmetic-and-ui-systems.md (partial) |
-| `unit_tags/` | 1 | naval/unit name tags | cosmetic-and-ui-systems.md (partial) |
+| `unit_tags/` | 1 | naval/unit name tags | cosmetic-and-ui-systems-b.md (partial) |
 | `units/` | 298 | sub_units, equipment, templates | units-and-equipment.md |
 | `wargoals/` | 1 | wargoal types and costs | misc-systems.md |
 | `weather.txt` | 1 | weather system definitions | common-ai-and-world.md |

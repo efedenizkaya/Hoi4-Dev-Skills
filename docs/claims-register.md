@@ -13,7 +13,7 @@ re-verified on 1.19.5.0; rows checked 2026-12-11 measured on the
 the script-surface re-check on 1.20.2.1 (holiday hotfix `cd8b`:
 extract counts 554/601/1132, `version_diff 1.20.2.0 -> 1.20.2.1` +0/-0,
 byte-identical `effects.json`/`triggers.json`/`modifiers.json`,
-`common/` census 94/94 matching — see CHANGELOG Unreleased / 1.7.0 /
+`common/` census 94/94 matching — see CHANGELOG 1.7.2 / 1.7.0 /
 1.7.1), **not** a row-by-row re-pass on 1.20.2.1, except rows
 explicitly stamped 1.20.2.x. (1.19.4.1 census retained under docs/ for
 comparison.)

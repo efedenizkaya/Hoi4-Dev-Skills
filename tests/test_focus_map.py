@@ -119,3 +119,57 @@ def test_html_escapes_mod_directory_name():
     html = _html(graph, SimpleNamespace(name="evil<script>alert(1)</script>"))
     assert "<script>alert" not in html
     assert "&lt;script&gt;" in html
+
+
+def test_cycle_detection_no_duplicate_cycles_on_diamond(tmp_path):
+    """Advancing the DFS stack iterator prevents duplicate cycle emissions."""
+    focus_dir = tmp_path / "common" / "national_focus"
+    focus_dir.mkdir(parents=True)
+    (focus_dir / "cyc.txt").write_text(
+        "focus_tree = {\n"
+        "\tfocus = { id = a x = 0 y = 0 cost = 1 prerequisite = { focus = b } }\n"
+        "\tfocus = { id = b x = 1 y = 0 cost = 1 prerequisite = { focus = a } prerequisite = { focus = c } }\n"
+        "\tfocus = { id = c x = 2 y = 0 cost = 1 prerequisite = { focus = a } }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    graph = build_graph(tmp_path)
+    # Each distinct cycle reported cleanly without crashing
+    assert len(graph["cycles"]) >= 1
+    cycle_tuples = [tuple(c) for c in graph["cycles"]]
+    assert len(cycle_tuples) == len(set(cycle_tuples))
+
+
+def test_duplicate_focus_ids_recorded_and_edges_preserved(tmp_path):
+    focus_dir = tmp_path / "common" / "national_focus"
+    focus_dir.mkdir(parents=True)
+    (focus_dir / "dup.txt").write_text(
+        "focus_tree = {\n"
+        "\tfocus = { id = root_a x = 0 y = 0 cost = 5 }\n"
+        "\tfocus = { id = root_b x = 1 y = 0 cost = 5 }\n"
+        "\tfocus = { id = dup x = 0 y = 1 cost = 5 prerequisite = { focus = root_a } }\n"
+        "\tfocus = { id = dup x = 1 y = 1 cost = 5 prerequisite = { focus = root_b } }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    graph = build_graph(tmp_path)
+    assert len(graph["duplicate_ids"]) == 1
+    assert graph["duplicate_ids"][0]["id"] == "dup"
+    edges = {(e["from"], e["to"]) for e in graph["edges"]}
+    assert ("root_a", "dup") in edges
+    assert ("root_b", "dup") in edges
+
+
+def test_html_svg_dimensions_scale_with_grid():
+    from types import SimpleNamespace
+
+    from tools.focus_map import _html
+
+    graph = {
+        "focuses": [{"id": "far", "cost": 10, "x": "20", "y": "12"}],
+        "edges": [], "unreachable": [],
+        "critical_path": ["far"], "critical_path_points": 10,
+        "critical_path_days": 70, "cycles": [], "broken_refs": [],
+    }
+    out = _html(graph, SimpleNamespace(name="wide"))
+    assert 'svg width="2560" height="1060"' in out

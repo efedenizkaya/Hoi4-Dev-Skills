@@ -9,6 +9,10 @@
     {
       "tool": "claims-register.md",
       "result": "idea-slot-fields, idea-body-full, idea-keyword-spaces verified 2026-11-17"
+    },
+    {
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/ideas-kit --data extracted/1.20.2.1",
+      "result": "0 errors, 0 warnings (static check against extracted 1.20.2.1 DB on 2027-01-02; --game-dir not re-run)"
     }
   ],
   "native_game_tested": false,

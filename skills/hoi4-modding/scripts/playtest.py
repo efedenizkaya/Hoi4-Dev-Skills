@@ -91,7 +91,7 @@ def evaluate(tests_path: Path, test_id: str | None, baseline_path: Path,
     for t in tests:
         expect = t.get("expect", {})
         max_new = expect.get("max_new_errors", 0)
-        new_errors = sum(max(d, 0) for d in delta.values())
+        new_errors = sum(max(d, 0) for d in groups.values())
         passed = new_errors <= max_new
         forbidden = [r for r in expect.get("forbidden_rules", [])
                      if any(g["class"] == r for g in groups)]

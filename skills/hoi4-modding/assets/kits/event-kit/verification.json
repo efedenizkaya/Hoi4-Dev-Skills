@@ -13,6 +13,10 @@
     {
       "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/event-kit --data extracted/1.20.1.0 --game-dir <install>",
       "result": "0 errors, 0 warnings \u2014 statement names checked against extracted 1.20.1.0 effects/triggers DB; sprites checked against real game interface+dlc gfx inventory; namespace declared; loc BOM verified"
+    },
+    {
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/event-kit --data extracted/1.20.2.1",
+      "result": "0 errors, 0 warnings (static check against extracted 1.20.2.1 DB on 2027-01-02; --game-dir not re-run)"
     }
   ],
   "native_game_tested": false,

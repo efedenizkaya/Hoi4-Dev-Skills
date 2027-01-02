@@ -31,9 +31,18 @@ from pathlib import Path
 from validate import validate_mod
 
 
-def _check(entry: dict, game_dir: Path | None) -> tuple[bool, list[str]]:
+def _check(
+    entry: dict,
+    game_dir: Path | None,
+    evals_dir: Path | None = None,
+) -> tuple[bool, list[str]]:
     expect = entry.get("expect", {})
-    mod_dir = Path(entry["mod_dir"])
+    raw_mod = Path(entry["mod_dir"])
+    if not raw_mod.is_absolute() and evals_dir is not None:
+        candidate = evals_dir / raw_mod
+        mod_dir = candidate if candidate.exists() else raw_mod
+    else:
+        mod_dir = raw_mod
     findings = validate_mod(mod_dir, game_dir=game_dir)
     problems: list[str] = []
 
@@ -78,10 +87,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     game_dir = args.game_dir if args.game_dir is not None and args.game_dir.is_dir() else None
+    evals_dir = args.evals.resolve().parent
     failures = 0
     for entry in evals:
         name = entry.get("name", entry.get("mod_dir", "?"))
-        ok, problems = _check(entry, game_dir)
+        ok, problems = _check(entry, game_dir, evals_dir=evals_dir)
         # self-test grades the shipped kits against their own gates; agent
         # mode grades agent output — the grading itself is identical
         if ok:

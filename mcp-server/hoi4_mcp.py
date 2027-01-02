@@ -74,6 +74,15 @@ def _bounded(fn):
     return wrapper
 
 
+def _validate_dir(path_str: str, label: str) -> Path | None:
+    if not path_str:
+        return None
+    p = Path(path_str)
+    if not p.is_dir():
+        raise ValueError(f"{label} directory not found: {p}")
+    return p
+
+
 @mcp.tool()
 @_bounded
 def validate_mod(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
@@ -82,8 +91,8 @@ def validate_mod(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
     vanilla override awareness. Returns the findings as JSON."""
     findings = validate_impl.validate_mod(
         Path(mod_dir),
-        data_dir=Path(data_dir) if data_dir else None,
-        game_dir=Path(game_dir) if game_dir else None,
+        data_dir=_validate_dir(data_dir, "data_dir"),
+        game_dir=_validate_dir(game_dir, "game_dir"),
     )
     return _to_json([
         {"severity": f.severity, "rule": f.rule, "file": f.file,
@@ -100,8 +109,8 @@ def doctor(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
     health score. Returns the full report as JSON."""
     report = doctor_impl.build_report(
         Path(mod_dir),
-        game_dir=Path(game_dir) if game_dir else None,
-        data_dir=Path(data_dir) if data_dir else None,
+        game_dir=_validate_dir(game_dir, "game_dir"),
+        data_dir=_validate_dir(data_dir, "data_dir"),
     )
     return _to_json(report)
 
@@ -111,8 +120,7 @@ def doctor(mod_dir: str, data_dir: str = "", game_dir: str = "") -> str:
 def find_identifier(pattern: str, mod_dir: str, game_dir: str = "") -> str:
     """Where is an event/focus/idea/decision/character id defined?
     Substring match over the mod (and vanilla when game_dir is given)."""
-    index = find_impl.index_mod(Path(mod_dir),
-                                Path(game_dir) if game_dir else None)
+    index = find_impl.index_mod(Path(mod_dir), _validate_dir(game_dir, "game_dir"))
     return _to_json(find_impl.lookup(index, pattern))
 
 

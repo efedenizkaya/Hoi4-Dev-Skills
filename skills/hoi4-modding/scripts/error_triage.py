@@ -132,6 +132,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Classify and diff HOI4 error logs")
     parser.add_argument("log", type=Path)
     parser.add_argument("--against", type=Path, default=None, help="baseline log")
+    parser.add_argument(
+        "--net-only",
+        action="store_true",
+        help="gate on net class-level deltas instead of per-group regressions",
+    )
     args = parser.parse_args(argv)
 
     if not args.log.is_file():
@@ -150,12 +155,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.against:
         delta = diff(baseline, errors)
+        groups = diff_groups(baseline, errors)
         regressions = 0
         print(f"{'class':28s} delta")
         for cls, d in sorted(delta.items(), key=lambda kv: kv[1]):
             print(f"{cls:28s} {d:+d}")
-            regressions += max(d, 0)
-        groups = diff_groups(baseline, errors)
+            if args.net_only:
+                regressions += max(d, 0)
+        if not args.net_only:
+            regressions = sum(max(d, 0) for d in groups.values())
         if groups:
             print("\nchanged groups:")
             for (cls, msg), d in sorted(groups.items(), key=lambda kv: kv[1]):

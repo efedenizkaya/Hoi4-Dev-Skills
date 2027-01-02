@@ -1,5 +1,12 @@
 # HOI4 Dev Skills — Design Document
 
+> **Historical design document (2026-10-30).** This draft targeted
+> HOI4 1.18.x and references earlier file names (e.g. `docs/testing.md`,
+> `docs/setup-debug-dumps.md` now `docs/setup-game-data.md`, and lowercase
+> `docs/contributing.md` now `docs/CONTRIBUTING.md`). See [README.md](../README.md),
+> [docs/coverage.md](coverage.md), and [CHANGELOG.md](../CHANGELOG.md) for the
+> current repo layout and status.
+
 Date: 2026-10-30
 Status: Draft for approval
 Owner: Efe Deniz Kaya

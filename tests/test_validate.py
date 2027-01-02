@@ -400,3 +400,75 @@ def test_brace_match_agrees_with_extract_block():
     unclosed = text.rindex("{")
     assert unclosed not in match
     assert _extract_block(text, unclosed, match) == len(text)
+
+
+def test_unused_event_loc_ignores_comments_and_uses_token_boundaries(tmp_path):
+    (tmp_path / "events").mkdir()
+    (tmp_path / "events" / "ev.txt").write_text(
+        "add_namespace = ns\n"
+        "# ns.1\n"
+        "country_event = {\n"
+        "\tid = ns.10\n"
+        "\ttitle = ns.1.t\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    loc = tmp_path / "localisation" / "english"
+    loc.mkdir(parents=True)
+    (loc / "ns_l_english.yml").write_bytes(
+        b"\xef\xbb\xbf"
+        + b'l_english:\n'
+        + b' ns.1:0 "Unused bare key"\n'
+        + b' ns.1.t:0 "Used title"\n'
+        + b' ns.10:0 "Used id"\n'
+    )
+    findings = validate_mod(tmp_path)
+    unused = [f.message.split(":")[0] for f in _find(findings, "unused-loc-key")]
+    assert unused == ["ns.1"]
+
+
+def test_descriptor_commented_replace_path_ignored(tmp_path):
+    (tmp_path / "descriptor.mod").write_text(
+        '# replace_path="events"\n'
+        'name="foo replace_path=\\"bar\\""\n'
+        'replace_path="history/states"\n',
+        encoding="utf-8",
+    )
+    findings = validate_mod(tmp_path)
+    hits = _find(findings, "replace-path-used")
+    assert len(hits) == 1
+    assert "history/states" in hits[0].message
+    assert hits[0].line == 3
+
+
+def test_decision_outside_category_warns_conservatively(tmp_path):
+    dec = tmp_path / "common" / "decisions"
+    cat = dec / "categories"
+    cat.mkdir(parents=True)
+    (cat / "cats.txt").write_text(
+        "my_cat = {\n\ticon = generic_political_actions\n\tvisible = { always = yes }\n}\n",
+        encoding="utf-8",
+    )
+    (dec / "valid.txt").write_text(
+        "my_cat = {\n"
+        "\tmy_decision = {\n"
+        "\t\ticon = generic_industry\n"
+        "\t\tvisible = { always = yes }\n"
+        "\t\tcost = 25\n"
+        "\t}\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    (dec / "stray.txt").write_text(
+        "stray_decision = {\n"
+        "\ticon = generic_industry\n"
+        "\tvisible = { always = yes }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    findings = validate_mod(tmp_path)
+    hits = _find(findings, "decision-outside-category")
+    assert len(hits) == 1
+    assert hits[0].severity == "warning"
+    assert "stray.txt" in hits[0].file
+    assert "stray_decision" in hits[0].message

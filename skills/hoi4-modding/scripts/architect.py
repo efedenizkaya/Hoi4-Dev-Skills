@@ -222,6 +222,13 @@ def _check(data: dict) -> list[dict]:
                             f"{char['born']}, after this entry's date "
                             f"{entry['date']}",
                             date=entry["date"])
+            if char and char.get("died"):
+                if _date(entry["date"]) > _date(char["died"]):
+                    finding("event-after-death",
+                            f"{entry['title']}: participant '{p}' died "
+                            f"{char['died']}, before this entry's date "
+                            f"{entry['date']}",
+                            date=entry["date"])
 
     for c in data["countries"]:
         rel = c["relations"]

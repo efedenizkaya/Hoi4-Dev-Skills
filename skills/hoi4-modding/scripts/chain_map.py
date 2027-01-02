@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     edges = graph["edges"]
     if args.namespace:
-        edges = [e for e in edges if e["from"].startswith(args.namespace)]
+        edges = [e for e in edges if (e["from"] or "").startswith(args.namespace)]
 
     if args.json:
         out = dict(graph, edges=edges)

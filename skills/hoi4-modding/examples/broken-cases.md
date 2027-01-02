@@ -140,10 +140,7 @@ mymod_category = {
 }
 ```
 
-**Validator status: NOT CAUGHT YET** — this is the documented gap
-(`decision-placement` rule pending). The regression fixture
-`tests/fixtures/broken/decision-outside-category/` fails loudly the day
-the rule lands.
+**Validator status:** caught by rule `decision-outside-category` (`warning`).
 
 ## The loop
 

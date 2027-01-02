@@ -89,7 +89,7 @@ def build_report(
     overrides = audit_overrides(mod_dir, game_dir) if game_dir else []
     try:
         loc = loc_report(mod_dir)
-    except Exception as exc:
+    except OSError as exc:
         print(f"warning: localisation coverage skipped: {exc}", file=sys.stderr)
         loc = {"english_keys": 0, "languages": {}}
 
@@ -149,6 +149,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.mod.is_dir():
         print(f"error: {args.mod} is not a mod directory", file=sys.stderr)
+        return 2
+    if not args.no_game and args.game_dir is not None:
+        if not args.game_dir.is_dir() or not (args.game_dir / "launcher-settings.json").is_file():
+            print(f"error: --game-dir {args.game_dir} does not contain launcher-settings.json",
+                  file=sys.stderr)
+            return 2
+    if args.data is not None:
+        if not args.data.is_dir() or not (args.data / "effects.json").is_file():
+            print(f"error: --data {args.data} does not contain effects.json",
+                  file=sys.stderr)
+            return 2
+    if args.out is not None and not args.out.parent.is_dir():
+        print(f"error: output directory does not exist: {args.out.parent}",
+              file=sys.stderr)
         return 2
     game_dir = None if args.no_game else (args.game_dir or _auto_game())
     data_dir = args.data

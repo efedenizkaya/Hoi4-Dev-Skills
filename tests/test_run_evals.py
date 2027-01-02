@@ -71,3 +71,22 @@ def test_self_test_mode_validates_gold(tmp_path):
     ])
     rc = main(["--evals", str(evals), "--self-test"])
     assert rc == 0
+
+
+def test_resolves_mod_dir_relative_to_eval_file(tmp_path, monkeypatch):
+    """Relative mod_dir paths resolve against the eval JSON directory even
+    when invoked from a completely different working directory."""
+    eval_dir = tmp_path / "eval_suite"
+    mod = eval_dir / "gold"
+    (mod / "events").mkdir(parents=True)
+    (mod / "events" / "ev.txt").write_text(
+        "add_namespace = mymod\ncountry_event = {\n\tid = mymod.1\n}\n",
+        encoding="utf-8",
+    )
+    evals = _write_evals(eval_dir, [
+        {"name": "rel", "mod_dir": "gold", "expect": {"max_errors": 0}},
+    ])
+    other_cwd = tmp_path / "elsewhere"
+    other_cwd.mkdir()
+    monkeypatch.chdir(other_cwd)
+    assert main(["--evals", str(evals)]) == 0

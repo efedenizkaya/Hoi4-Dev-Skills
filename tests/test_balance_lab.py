@@ -123,3 +123,36 @@ def test_latest_block_uses_shared_brace_match(tmp_path, monkeypatch):
     assert scanned and not any(scanned)
     tags = {c["tag"]: c for c in report["countries"]}
     assert tags["GER"]["civilian_factories"] == 8
+
+
+def test_dated_1939_buildings_block_does_not_override_1936_snapshot(tmp_path):
+    """Balance lab documents a static 1936 snapshot: nested dated blocks
+    like 1939.1.1 = { buildings = { ... } } must not replace top-level
+    buildings inside history = { ... }."""
+    from tools.balance_lab import build_report
+
+    _write(
+        tmp_path,
+        "history/states/10-Germany.txt",
+        "state={\n"
+        "\tid=10\n"
+        "\tmanpower = 100000\n"
+        "\thistory={\n"
+        "\t\towner = GER\n"
+        "\t\tbuildings = {\n"
+        "\t\t\tindustrial_complex = 3\n"
+        "\t\t\tarms_factory = 2\n"
+        "\t\t}\n"
+        "\t\t1939.1.1 = {\n"
+        "\t\t\tbuildings = {\n"
+        "\t\t\t\tindustrial_complex = 9\n"
+        "\t\t\t\tarms_factory = 7\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}\n"
+        "}\n",
+    )
+    report = build_report(tmp_path)
+    tags = {c["tag"]: c for c in report["countries"]}
+    assert tags["GER"]["civilian_factories"] == 3
+    assert tags["GER"]["military_factories"] == 2

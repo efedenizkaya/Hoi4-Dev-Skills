@@ -13,6 +13,10 @@
     {
       "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/decision-kit --data extracted/1.20.1.0 --game-dir <install>",
       "result": "0 errors, 1 warning (unknown-idea-reference: mymod_reform_idea placeholder) \u2014 statement names vs extracted 1.20.1.0 DB; sprite check vs real game gfx; category-in-categories placement matches vanilla AFG.txt pattern"
+    },
+    {
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/decision-kit --data extracted/1.20.2.1",
+      "result": "0 errors, 1 warning (unknown-idea-reference: mymod_reform_idea placeholder) (static check against extracted 1.20.2.1 DB on 2027-01-02; --game-dir not re-run)"
     }
   ],
   "native_game_tested": false,

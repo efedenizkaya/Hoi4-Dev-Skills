@@ -46,6 +46,20 @@ def test_missing_launcher_exits_two(capsys, tmp_path):
     assert rc == 2
 
 
+def test_corrupt_or_oversize_launcher_exits_two(capsys, tmp_path):
+    game = tmp_path / "bad_json"
+    game.mkdir()
+    (game / "launcher-settings.json").write_text("{not valid json", encoding="utf-8")
+    assert main(["--game-dir", str(game)]) == 2
+    assert "could not parse" in capsys.readouterr().err
+
+    big = tmp_path / "big_json"
+    big.mkdir()
+    (big / "launcher-settings.json").write_text("x" * (1024 * 1024 + 1), encoding="utf-8")
+    assert main(["--game-dir", str(big)]) == 2
+    assert "too large" in capsys.readouterr().err
+
+
 def json_dumps_raw(version: str) -> str:
     import json
 

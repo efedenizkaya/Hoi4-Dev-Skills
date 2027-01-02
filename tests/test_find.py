@@ -156,3 +156,71 @@ def test_record_missing_data_exits_2(capsys, tmp_path, monkeypatch):
     rc = main(["--record", "annex_country"])
     assert rc == 2
     assert "no extracted data" in capsys.readouterr().err
+
+
+def test_index_ideas_all_layouts(tmp_path):
+    ideas_dir = tmp_path / "common" / "ideas"
+    ideas_dir.mkdir(parents=True)
+    # 1. Vanilla wrapper layout: ideas = { country = { idea = { ... } } }
+    (ideas_dir / "wrapped.txt").write_text(
+        "ideas = {\n"
+        "\tcountry = {\n"
+        "\t\tGER_wrapped_idea = {\n"
+        "\t\t\tmodifier = { stability_factor = 0.05 }\n"
+        "\t\t}\n"
+        "\t}\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    # 2. Category wrapper without outer `ideas = {`
+    (ideas_dir / "cat_only.txt").write_text(
+        "mymod_spirits = {\n"
+        "\tmymod_cat_idea = {\n"
+        "\t\tpicture = GFX_test\n"
+        "\t\tmodifier = {}\n"
+        "\t}\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    # 3. Flat idea block
+    (ideas_dir / "flat.txt").write_text(
+        "flat_test_idea = {\n"
+        "\tmodifier = {}\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+    index = index_mod(tmp_path)
+    assert set(index["idea"]) == {
+        "GER_wrapped_idea",
+        "mymod_cat_idea",
+        "flat_test_idea",
+    }
+    assert index["idea"]["GER_wrapped_idea"][0][1] == 3
+    assert index["idea"]["mymod_cat_idea"][0][1] == 2
+    assert index["idea"]["flat_test_idea"][0][1] == 1
+
+
+def test_index_uppercase_character_and_scripted_tokens(tmp_path):
+    char_dir = tmp_path / "common" / "characters"
+    char_dir.mkdir(parents=True)
+    (char_dir / "GER.txt").write_text(
+        "characters = {\n"
+        "\tGER_test_leader = {\n"
+        "\t\tname = GER_test_leader\n"
+        "\t}\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    se_dir = tmp_path / "common" / "scripted_effects"
+    se_dir.mkdir(parents=True)
+    (se_dir / "USA.txt").write_text(
+        "USA_test_helper = {\n\tadd_stability = 0.01\n}\n",
+        encoding="utf-8",
+    )
+
+    index = index_mod(tmp_path)
+    assert "GER_test_leader" in index["character"]
+    assert index["character"]["GER_test_leader"][0][1] == 2
+    assert "USA_test_helper" in index["scripted_effect"]
+    assert index["scripted_effect"]["USA_test_helper"][0][1] == 1

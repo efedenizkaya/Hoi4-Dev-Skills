@@ -44,3 +44,28 @@ def test_build_graph_uses_incremental_depth(monkeypatch):
     graph = build_graph(MOD)
     assert graph["events_defined"] == 4
     assert len(graph["edges"]) == 3
+
+
+def test_namespace_filter_handles_none_source(tmp_path, capsys):
+    """Edges fired outside an event definition have from=None; --namespace
+    must not crash with AttributeError."""
+    ev_dir = tmp_path / "events"
+    ev_dir.mkdir(parents=True)
+    (ev_dir / "ev.txt").write_text(
+        "add_namespace = ns\n"
+        "on_actions = {\n"
+        "\tcountry_event = { id = ns.1 }\n"
+        "}\n"
+        "country_event = {\n"
+        "\tid = ns.1\n"
+        "\toption = { country_event = { id = ns.2 } }\n"
+        "}\n"
+        "country_event = {\n"
+        "\tid = ns.2\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    rc = main([str(tmp_path), "--namespace", "ns", "--json"])
+    assert rc == 0
+    data = json.loads(capsys.readouterr().out)
+    assert all((e["from"] or "").startswith("ns") for e in data["edges"])

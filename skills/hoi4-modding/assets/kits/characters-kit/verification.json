@@ -9,6 +9,10 @@
     {
       "tool": "claims-register.md",
       "result": "character-files, character-roles, portrait-families verified 2026-10-30"
+    },
+    {
+      "tool": "python tools/validate.py skills/hoi4-modding/assets/kits/characters-kit --data extracted/1.20.2.1",
+      "result": "0 errors, 0 warnings (static check against extracted 1.20.2.1 DB on 2027-01-02; --game-dir not re-run)"
     }
   ],
   "native_game_tested": false,

@@ -17,10 +17,11 @@ def test_positive_delta_exits_1(capsys):
 def test_negative_delta_exits_0(capsys, tmp_path):
     baseline = FIX / "error_before.log"
     better = tmp_path / "better.log"
-    text = baseline.read_text(encoding="utf-8").replace(
-        "set_technology: Invalid tech\n", "", 1
+    lines = baseline.read_text(encoding="utf-8").splitlines(keepends=True)
+    better.write_text(
+        "".join(line for line in lines if "set_technology: Invalid tech" not in line),
+        encoding="utf-8",
     )  # one invalid-tech fixed, everything else unchanged
-    better.write_text(text, encoding="utf-8")
     rc = main([str(better), "--against", str(baseline)])
     captured = capsys.readouterr()
     assert rc == 0
@@ -29,9 +30,7 @@ def test_negative_delta_exits_0(capsys, tmp_path):
 
 def test_clean_current_log_with_dirty_baseline_shows_delta(capsys, tmp_path):
     clean = tmp_path / "clean.log"
-    clean.write_text(
-        "[10:00:00][no_game_date]: startup fine\n", encoding="utf-8"
-    )
+    clean.write_text("", encoding="utf-8")
     dirty = FIX / "error_after.log"
     rc = main([str(clean), "--against", str(dirty)])
     captured = capsys.readouterr()

@@ -18,3 +18,6 @@ Thumbs.db
 # Internal working docs (never publish)
 docs/superpowers/
 summary.json
+
+# Local release bundle zips
+*.zip

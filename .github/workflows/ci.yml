@@ -21,6 +21,8 @@ concurrency:
 #   - test-linux (ubuntu-latest, Python 3.10 + 3.12): pytest (includes
 #     install.sh smoke tests on Linux) + eval self-test at the
 #     requires-python floor and the most-deployed mid version.
+#   - test-windows (windows-latest): install.ps1 smoke test (all 5 skills,
+#     manifest metadata, foreign install detection, unknown-agent guards).
 #   - lint (ubuntu-latest, Python 3.14): ruff + skills_ref frontmatter
 #     validation for every bundle skill + JSON syntax check.
 # The maintainer's self-hosted Windows runner (Python 3.14, real HOI4
@@ -76,6 +78,15 @@ jobs:
       - name: Eval self-test (kits satisfy their gates)
         run: python tools/run_evals.py --evals evals/task-evals.json --self-test
 
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install script smoke (PowerShell)
+        run: tests/test_install.ps1
+        shell: powershell
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -99,6 +110,7 @@ jobs:
           files = [Path("metadata.json")]
           files += sorted(Path("evals").glob("*.json"))
           files += sorted(Path("docs/data-summaries").glob("*.json"))
+          files += sorted(Path("skills/hoi4-modding/assets/kits").glob("*/verification.json"))
           for p in files:
               json.loads(p.read_text(encoding="utf-8"))
               print(f"OK {p.as_posix()}")

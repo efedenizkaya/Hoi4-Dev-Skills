@@ -61,3 +61,26 @@ def test_clean_pair_exits_zero(capsys, tmp_path):
 def test_single_mod_exits_two(capsys):
     rc = main(["--mod", str(MOD_A)])
     assert rc == 2
+
+
+def test_idea_collision_detected(capsys, tmp_path):
+    for name in ("mod1", "mod2"):
+        ideas = tmp_path / name / "common" / "ideas"
+        ideas.mkdir(parents=True)
+        (ideas / f"{name}.txt").write_text(
+            "ideas = {\n"
+            "\tcountry = {\n"
+            "\t\tshared_idea = {\n"
+            "\t\t\tmodifier = { stability_factor = 0.05 }\n"
+            "\t\t}\n"
+            "\t}\n"
+            "}\n",
+            encoding="utf-8",
+        )
+    rc = main(["--mod", str(tmp_path / "mod1"), "--mod", str(tmp_path / "mod2"),
+               "--json"])
+    data = json.loads(capsys.readouterr().out)
+    assert rc == 1
+    ids = {(c["kind"], c["id"]) for c in data["id_collisions"]}
+    assert ("idea", "shared_idea") in ids
+    assert ("idea", "modifier") not in ids
